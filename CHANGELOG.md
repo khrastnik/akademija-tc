@@ -1,5 +1,9 @@
 # Spremembe
 
+## 0.43.2 – 2026-12-04
+
+- Dnevni kviz: na naslednje vprašanje spet greš z **Enter** (vrnjeno iz 0.43.1).
+
 ## 0.43.1 – 2026-12-04
 
 - Dnevni kviz: na naslednje vprašanje greš s **preslednico** namesto z Enter. Pred odgovorom preslednica ne naredi nič in ne premakne strani.
