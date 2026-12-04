@@ -14,4 +14,5 @@ const terms = Object.fromEntries(loadGlossary().map((t) => [t.id, { id: t.id, sl
   <h1>Za ponovitev</h1>
   <p class="muted">Vprašanja, na katera si odgovoril napačno, se vrnejo po 1, 3 in 7 dneh. Ko jih trikrat zapored rešiš prav, izginejo.</p>
   <Review client:only="preact" quizzes={quizzes as any} terms={terms} lessonBase={url('lekcija/')} />
+  <p class="muted">Za vsakodnevno utrjevanje vsega, ne le zgrešenega: <a href={url('kviz')}>Dnevni kviz</a> – 30 vprašanj iz vseh sklopov učne poti.</p>
 </Base>

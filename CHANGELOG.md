@@ -1,5 +1,14 @@
 # Spremembe
 
+## 0.43.0 – 2026-12-04
+
+- **Dnevni kviz** (/kviz/, meni Učenje): 30 vprašanj na dan iz vseh kvizov učne poti za ponavljanje in utrjevanje.
+  - Sklopi so faze učne poti (Razumevanje, Fizikalne veličine, Sistem okoli kroga, Orodje in meritve, Primeri, Diagnoza v praksi, Samostojnost).
+  - Vsak dan ima en sklop poudarek (tretjina vprašanj); sklopi se vrtijo po dnevih. Petina so prej zgrešena vprašanja, ostalo enakomerno iz vseh sklopov, najprej najdlje nevidena.
+  - Vrstni red od osnov proti diagnostiki; po vsakem odgovoru razlaga za vse odgovore in povezava v lekcijo; tipke 1–4 in Enter.
+  - Rezultat po sklopih, niz zaporednih dni, »Še en krog«, Hitri kviz (10), vaja po sklopih, ponovitev zgrešenih.
+  - Zgrešena vprašanja gredo tudi v »Ponovitev« (1, 3, 7 dni).
+
 ## 0.42.1 – 2026-11-28
 
 - **Servisna priključka hladilnega kroga** ne visita več v zraku: visokotlačni (rdeča kapa) je s T-kosom in tankim servisnim vodom priključen na tlačni vod za kompresorjem, nizkotlačni (modra kapa) na sesalni vod. Oba sta na kovinskem nosilcu, privitem na zadnjo steno predelka, z nalepkama VISOKI TLAK in NIZKI TLAK. Opis na tipki I to pojasni.

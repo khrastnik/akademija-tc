@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import DailyQuiz from '../components/DailyQuiz.tsx';
+import { loadQuizzes, loadModules, loadGlossary } from '../lib/content.js';
+import { url } from '../lib/site.js';
+
+// Zaloga: vsa vprašanja iz kvizov v lekcijah učne poti, v vrstnem redu poti (modul → lekcija → vprašanje).
+// Sklop je faza učne poti iz modules.yaml.
+const modules = new Map(loadModules().map((m) => [m.id, m]));
+const pool = loadQuizzes()
+  .map((qz) => ({ qz, mod: modules.get(qz.lesson.split('-')[0]) }))
+  .filter((x) => x.mod)
+  .sort((a, b) => a.mod!.number - b.mod!.number || a.qz.lesson.localeCompare(b.qz.lesson))
+  .flatMap(({ qz, mod }) =>
+    qz.questions.map((q) => ({ key: `${qz.id}:${q.id}`, sklop: mod!.phase, module: `${mod!.number} · ${mod!.title}`, q })),
+  );
+const terms = Object.fromEntries(loadGlossary().map((t) => [t.id, { id: t.id, sl: t.sl, en: t.en, kratkaRazlaga: t.kratkaRazlaga }]));
+---
+<Base title="Dnevni kviz" current="kviz" source="src/components/DailyQuiz.tsx" description="Vsak dan 30 vprašanj iz učne poti za ponavljanje in utrjevanje – razporejenih po sklopih, z razlago po vsakem odgovoru.">
+  <p class="eyebrow">Utrjevanje</p>
+  <h1>Dnevni kviz</h1>
+  <p class="muted">Kratko vsakodnevno ponavljanje iz vseh {pool.length} vprašanj učne poti. Po vsakem odgovoru takoj vidiš razlago.</p>
+  <DailyQuiz client:only="preact" pool={pool as any} terms={terms} lessonBase={url('lekcija/')} />
+</Base>
