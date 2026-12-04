@@ -120,7 +120,7 @@ export default function DailyQuiz({ pool, terms, lessonBase }: Props) {
     }
   }
 
-  // tipkovnica: 1–4 izbere odgovor, Enter gre naprej
+  // tipkovnica: 1–4 izbere odgovor, preslednica gre naprej (in ne klikne gumba v fokusu ali ne premakne strani)
   useEffect(() => {
     if (!run || done) return;
     const item = byKey.get(run.keys[idx]);
@@ -132,9 +132,9 @@ export default function DailyQuiz({ pool, terms, lessonBase }: Props) {
       if (n >= 1 && n <= opts.length && !picks[item.key]) {
         e.preventDefault();
         pick(item, opts[n - 1]);
-      } else if (e.key === 'Enter' && picks[item.key]) {
+      } else if (e.code === 'Space' || e.key === ' ') {
         e.preventDefault();
-        nextQ();
+        if (picks[item.key]) nextQ();
       }
     };
     window.addEventListener('keydown', onKey);
@@ -307,7 +307,7 @@ export default function DailyQuiz({ pool, terms, lessonBase }: Props) {
         </fieldset>
         <div class="dq-actions">
           <button type="button" class="btn" disabled={!choice} onClick={nextQ}>
-            {idx + 1 >= run.keys.length ? 'Pokaži rezultat' : 'Naprej'} <kbd>Enter</kbd>
+            {idx + 1 >= run.keys.length ? 'Pokaži rezultat' : 'Naprej'} <kbd>preslednica</kbd>
           </button>
           <button type="button" class="btn ghost" onClick={() => (confirm('Prekinem kviz? Odgovori do zdaj so že shranjeni.') ? setRun(null) : null)}>
             Prekini

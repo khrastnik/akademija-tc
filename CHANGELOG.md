@@ -1,5 +1,9 @@
 # Spremembe
 
+## 0.43.1 – 2026-12-04
+
+- Dnevni kviz: na naslednje vprašanje greš s **preslednico** namesto z Enter. Pred odgovorom preslednica ne naredi nič in ne premakne strani.
+
 ## 0.43.0 – 2026-12-04
 
 - **Dnevni kviz** (/kviz/, meni Učenje): 30 vprašanj na dan iz vseh kvizov učne poti za ponavljanje in utrjevanje.
