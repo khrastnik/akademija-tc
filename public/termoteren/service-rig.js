@@ -102,6 +102,41 @@
     box(switchHandle,0,.026,0,.043,.142,.045,red);
     plate(isolatedSwitch,0,-.142,.084,.241,.046,'GLAVNO STIKALO');
     line(fixtures,[2.15,1.21,-2],[2.15,.5,-2],.016,zinc);
+    // SPLIT · zunaj: servisna ventila na boku enote, par cevi hladiva v belem kanalu do kotlovnice, komunikacijski kabel.
+    const splitOut=group(fixtures,0,0,0);
+    const insulation=material(0x15191a,.02,.85),pvc=material(0xe9ebe6,.05,.55),cableGrey=material(0x8a9092,.05,.6),splitFrost=material(0xf2f8fb,0,.55),oilMat=material(0x1c160f,.25,.18);
+    splitFrost.transparent=true;splitFrost.opacity=.88;oilMat.transparent=true;oilMat.opacity=.82;
+    const stopValves=group(splitOut,0,0,0,'stopValves');
+    box(stopValves,1.336,.62,.21,.006,.24,.26,zinc);for(const [y,z] of [[.52,.1],[.72,.32]])cylinder(stopValves,1.34,y,z,.008,.006,steel,'x');
+    // tekočinski ventil (tanjši, dvopotni) in plinski ventil (debelejši, tripotni s servisnim priključkom)
+    cylinder(stopValves,1.375,.55,.16,.02,.07,brass,'x',true);cylinder(stopValves,1.375,.585,.16,.015,.03,brass,'y',true);cylinder(stopValves,1.428,.55,.16,.022,.03,brass,'x',true);
+    cylinder(stopValves,1.38,.68,.26,.028,.08,brass,'x',true);cylinder(stopValves,1.38,.725,.26,.02,.035,brass,'y',true);cylinder(stopValves,1.438,.68,.26,.031,.035,brass,'x',true);
+    cylinder(stopValves,1.38,.68,.3,.008,.03,brass,'z');cylinder(stopValves,1.38,.68,.322,.011,.016,black,'z');
+    plate(stopValves,1.341,.79,.21,.2,.04,'SERVISNA VENTILA');stopValves.children[stopValves.children.length-1].rotation.y=Math.PI/2;
+    // znaki okvar: ivje na tekočinskem ventilu, oljna lisa na plinskem holandcu
+    const frost=group(stopValves,0,0,0);
+    mesh(frost,geometry.sphere,splitFrost,1.39,.55,.16,.052,.04,.042);mesh(frost,geometry.sphere,splitFrost,1.48,.55,.16,.06,.032,.032);mesh(frost,geometry.sphere,splitFrost,1.375,.59,.16,.026,.03,.026);
+    const oil=group(stopValves,0,0,0);
+    mesh(oil,geometry.sphere,oilMat,1.44,.67,.26,.036,.042,.036);box(oil,1.334,.6,.26,.004,.14,.03,oilMat);
+    {const blob=new T.Mesh(geometry.sphere,oilMat);blob.position.set(1.45,.125,.26);blob.scale.set(.13,.004,.1);oil.add(blob)}
+    // izolirani cevi od holandcev navzdol do nizkega kanala ob tleh (na navpičnem odseku sta merilni mesti)
+    const lineset=group(splitOut,0,0,0,'lineset');
+    line(lineset,[1.44,.55,.16],[1.6,.55,.16],.02,insulation);line(lineset,[1.6,.57,.16],[1.6,.12,.16],.02,insulation);
+    line(lineset,[1.455,.68,.26],[1.6,.68,.26],.028,insulation);line(lineset,[1.6,.7,.26],[1.6,.12,.26],.028,insulation);
+    for(const [y,z,r] of [[.55,.16,.021],[.68,.26,.029]])mesh(lineset,geometry.sphere,insulation,1.6,y,z,r,r,r);
+    // bel instalacijski kanal ob tleh: od enote do fasade in ob fasadi do kotlovnice, s pokrovom
+    const lid=material(0xd5d8d3,.05,.6);
+    box(lineset,1.6,.075,-.86,.16,.11,2.36,pvc);box(lineset,1.6,.132,-.86,.15,.004,2.34,lid);
+    box(lineset,2.6,.075,-2.03,2.0,.11,.14,pvc);box(lineset,2.6,.132,-2.03,1.98,.004,.13,lid);
+    for(const z of [.25,-.5,-1.3])box(lineset,1.6,.134,z,.17,.006,.02,zinc);
+    // komunikacijski kabel: iz enote v kanal; pri nalogu s poškodbo teče po fasadi nad kanalom pod novo fasadno letvijo
+    const commCable=group(splitOut,0,0,0,'commCable');
+    line(commCable,[1.32,.82,.05],[1.6,.82,.05],.007,cableGrey);line(commCable,[1.6,.82,.05],[1.6,.13,.05],.007,cableGrey);
+    const facadeCable=group(commCable,0,0,0);
+    line(facadeCable,[1.7,.13,-1.95],[1.7,.92,-2.07],.007,cableGrey);
+    line(facadeCable,[1.7,.92,-2.07],[3.55,.92,-2.07],.007,cableGrey);
+    box(facadeCable,3.0,.85,-2.085,.06,1.1,.03,material(0x8a6a44,.02,.8));cylinder(facadeCable,3.0,.92,-2.06,.008,.06,zinc,'z');cylinder(facadeCable,3.0,.92,-2.03,.014,.006,zinc,'z');
+    {const hitMat=keep(new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));const hb=box(facadeCable,2.6,.92,-2.05,1.9,.12,.1,hitMat);hb.castShadow=hb.receiveShadow=false}
     // Hidravlika v kotlovnici (probe-rig zgradi prostor in cevi). Tu so deli, na katerih serviser dela.
     const rack=group(fixtures,0,0,0);
     const AZ=-1.9,SUP=1.134,RET=.605;
@@ -371,7 +406,9 @@
       waterHandle.rotation.z=field.drained?Math.PI*.5:0;
       switchHandle.rotation.z=field.isolated?Math.PI*.5:0;
       const clogged=level===0&&!fixed&&!field.drained;gauges[0](clogged?1.9:1.75);gauges[1](clogged?1.0:1.6);
-      flowPoint.visible=true;
+      // pri splitu so črpalka, preklopni ventil, zaporna ventila in merilnik pretoka v hidroboksu, na steni ostane magnetni filter
+      const split=CASES[level]?.unit==='split',look=CASES[level]?.look;flowPoint.visible=!split;returnPoint.visible=valvePoint.visible=water.visible=!split;
+      splitOut.visible=split;frost.visible=look==='frost'&&!fixed;oil.visible=look==='oil'&&!fixed;facadeCable.visible=look==='cable'&&!fixed;
       filterSocket.visible=filterOut;
       setModule(cartridge,!filterOut,repair&&level===0&&!fixed?'filterCap':null);
       extracted.visible=filterOut;

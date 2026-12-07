@@ -135,21 +135,22 @@ window.createProbeRig=function(T,scene,kit){
  }
  tag(annex,'BOJLER',5.6,1.45,-1.37,.34);
  // nalepke smeri, kot jih nalepi monter
- tag(annex,'DVIŽNI VOD  ›',3.95,SUP-.12,AZ+.03,.34);
+ const supplyTag=tag(annex,'DVIŽNI VOD  ›',3.95,SUP-.12,AZ+.03,.34);
  tag(annex,'‹  POVRATNI VOD',4.1,RET-.12,AZ+.03,.34);
  tag(annex,'› RADIATORJI',4.95,SUP+.13,AZ+.03,.36);
  tag(annex,'› BOJLER',4.98,1.75,AZ+.03,.3);
  tag(annex,'RAVNI ODSEK · PRETOK',5.0,RET-.13,AZ+.03,.5);
  // raztezna posoda, varnostni ventil in manometer na steni nad dvižnim vodom
+ const wsg=new T.Group();annex.add(wsg); // pri splitu sta raztezna posoda in varnostni ventil v hidroboksu
  const vesselMat=material(0xb53e2c,.25,.42);mats.add(vesselMat);
- pipe(annex,vesselMat,V(3.95,1.45,-1.95),V(3.95,1.8,-1.95),.13);vesselDetail(annex,3.95,1.45,1.8,-1.95,.13,vesselMat);
- pipe(annex,copper,V(3.95,1.45,AZ),V(3.95,SUP,AZ),.016);
- pipe(annex,gold,V(3.84,SUP,AZ),V(3.84,1.28,AZ),.018);safetyValve(annex,3.84,1.31,AZ,V(0,0,1));
+ pipe(wsg,vesselMat,V(3.95,1.45,-1.95),V(3.95,1.8,-1.95),.13);vesselDetail(wsg,3.95,1.45,1.8,-1.95,.13,vesselMat);
+ pipe(wsg,copper,V(3.95,1.45,AZ),V(3.95,SUP,AZ),.016);
+ pipe(wsg,gold,V(3.84,SUP,AZ),V(3.84,1.28,AZ),.018);safetyValve(wsg,3.84,1.31,AZ,V(0,0,1));
  // iztok varnostnega ventila: cev naprej in navzdol v odprt lijak s sifonom, da se kapljanje vidi
- pipe(annex,gold,V(3.84,1.31,AZ+.04),V(3.84,1.31,AZ+.09),.012);pipe(annex,gold,V(3.84,1.31,AZ+.09),V(3.76,1.31,AZ+.09),.012);pipe(annex,gold,V(3.76,1.31,AZ+.09),V(3.76,.56,AZ+.09),.012);
- {const fg=new T.CylinderGeometry(.035,.013,.06,20,1,true);geos.add(fg);const fun=new T.Mesh(fg,steel);fun.position.set(3.76,.5,AZ+.09);annex.add(fun);
-  pipe(annex,steel,V(3.76,.47,AZ+.09),V(3.76,.44,AZ+.09),.013);pipe(annex,steel,V(3.76,.44,AZ+.09),V(3.76,.44,AZ-.17),.013)}
- tag(annex,'VARNOSTNI VENTIL',4.02,1.218,AZ+.03,.24);
+ pipe(wsg,gold,V(3.84,1.31,AZ+.04),V(3.84,1.31,AZ+.09),.012);pipe(wsg,gold,V(3.84,1.31,AZ+.09),V(3.76,1.31,AZ+.09),.012);pipe(wsg,gold,V(3.76,1.31,AZ+.09),V(3.76,.56,AZ+.09),.012);
+ {const fg=new T.CylinderGeometry(.035,.013,.06,20,1,true);geos.add(fg);const fun=new T.Mesh(fg,steel);fun.position.set(3.76,.5,AZ+.09);wsg.add(fun);
+  pipe(wsg,steel,V(3.76,.47,AZ+.09),V(3.76,.44,AZ+.09),.013);pipe(wsg,steel,V(3.76,.44,AZ+.09),V(3.76,.44,AZ-.17),.013)}
+ tag(wsg,'VARNOSTNI VENTIL',4.02,1.218,AZ+.03,.24);
  // Manometer 0–4 bar: krom obroč, bela številčnica z rdečim poljem nad 3 bar, kazalec in steklo; priključen od spodaj prek medeninastega ventila.
  const GX=4.18,GY=1.44,GZ=AZ+.035,GR=.055;
  pipe(annex,copper,V(GX,SUP,AZ),V(GX,1.3,AZ),.012);
@@ -176,8 +177,8 @@ window.createProbeRig=function(T,scene,kit){
  const glass=new T.Mesh(dialGeo,glassMat);glass.position.set(GX,GY,GZ+.009);glass.castShadow=false;annex.add(glass);
  const setGauge=bar=>{gaugeNeedle.rotation.z=-(-135+Math.max(0,Math.min(4,bar))/4*270)*Math.PI/180};setGauge(1.7);
  tag(annex,'TLAK VODE',GX,GY+GR+.05,AZ+.03,.22);
- tag(annex,'RAZTEZNA POSODA',3.95,1.9,AZ+.03,.4);
- infoHit(annex,'info:vessel',3.95,1.62,-1.95,.3,.42,.3);infoHit(annex,'info:safety',3.84,1.31,AZ,.09,.11,.09);infoHit(annex,'info:gauge',GX,GY,GZ-.005,.13,.13,.06);
+ tag(wsg,'RAZTEZNA POSODA',3.95,1.9,AZ+.03,.4);
+ infoHit(wsg,'info:vessel',3.95,1.62,-1.95,.3,.42,.3);infoHit(wsg,'info:safety',3.84,1.31,AZ,.09,.11,.09);infoHit(annex,'info:gauge',GX,GY,GZ-.005,.13,.13,.06);
  function mount(id,parent,x,y,where,kind,channel){
   const g=new T.Group();g.position.set(x,y,where);g.userData.fieldId='probe:'+id;parent.add(g);ports.set(id,g);
   pipe(g,id==='air'?steel:copper,V(-.097,0,0),V(.097,0,0),.0405);
@@ -198,6 +199,29 @@ window.createProbeRig=function(T,scene,kit){
  mount('boiler',annex,4.95,1.62,AZ,'temp',0);mount('radiator',annex,4.86,SUP,AZ,'temp',1);
  // Referenčna sonda za zrak: v senci na zahodni steni kotlovnice, ob zunanjem tipalu – ne za enoto, kjer enota sesa hladen zrak.
  mount('air',annex,X0-.105,1.9,-.82,'air',0);ports.get('air').rotation.y=-Math.PI/2;
+ // SPLIT · hidroboks (notranja enota) na levi steni kotlovnice: kondenzator, črpalka, preklopni ventil, raztezna posoda,
+ // varnostna skupina in merilnik pretoka so v ohišju. Zgoraj avtomatski odzračevalnik s kapico, spredaj zaslon regulatorja.
+ const hydrobox=new T.Group();hydrobox.userData.fieldId='hydrobox';annex.add(hydrobox);
+ {const HX0=3.6,HX1=3.93,HY0=.55,HY1=1.45,HZ0=-1.95,HZ1=-1.39,HZ=(HZ0+HZ1)/2,shell=material(0xeef0ec,.08,.42),trim=material(0x5b6265,.2,.6);mats.add(shell);mats.add(trim);
+  box(hydrobox,shell,(HX0+HX1)/2,(HY0+HY1)/2,HZ,HX1-HX0,HY1-HY0,HZ1-HZ0);
+  box(hydrobox,trim,HX1+.002,HY0+.07,HZ,.006,.1,HZ1-HZ0-.04);for(let k=0;k<6;k++)box(hydrobox,black,HX1+.006,HY0+.035+k*.013,HZ,.004,.004,HZ1-HZ0-.08);
+  const face=(w,h,draw)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);draw(c.getContext('2d'),c.width,c.height);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;textures.push(tx);const mm=new T.MeshBasicMaterial({map:tx,toneMapped:false});mats.add(mm);const pg=new T.PlaneGeometry(w,h);geos.add(pg);const o=new T.Mesh(pg,mm);o.rotation.y=Math.PI/2;return o};
+  const screen=face(.22,.12,(g,w,h)=>{g.fillStyle='#0f1416';g.fillRect(0,0,w,h);g.fillStyle='#7fe0a2';g.font='bold 54px monospace';g.fillText('38 °C',24,96);g.font='28px monospace';g.fillStyle='#bfe9d0';g.fillText('DVIŽNI VOD',24,150);g.fillText('ZUNAJ 2 °C',24,196);g.fillStyle='#f2c14e';g.fillText('⚙ SERVIS',300,196)});
+  screen.position.set(HX1+.003,1.27,HZ);hydrobox.add(screen);box(hydrobox,trim,HX1+.001,1.27,HZ,.004,.14,.24);
+  for(const [dz,col] of [[-.09,0x3ee07a],[-.06,0xf2c14e]]){const led=material(col,0,.4);led.emissive=new T.Color(col);led.emissiveIntensity=.6;mats.add(led);box(hydrobox,led,HX1+.004,1.17,HZ+dz,.006,.012,.012)}
+  const label=face(.3,.06,(g,w,h)=>{g.fillStyle='#24495a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 46px Arial';g.textAlign='center';g.fillText('NOTRANJA ENOTA · SPLIT',w/2,68,w-24)});
+  label.position.set(HX1+.003,1.38,HZ);hydrobox.add(label);
+  // avtomatski odzračevalnik na vrhu ohišja (nalog »Grgranje v hidroboksu«)
+  pipe(hydrobox,gold,V(3.72,HY1,-1.52),V(3.72,HY1+.05,-1.52),.016);pipe(hydrobox,gold,V(3.72,HY1+.05,-1.52),V(3.72,HY1+.07,-1.52),.022);pipe(hydrobox,black,V(3.72,HY1+.07,-1.52),V(3.72,HY1+.09,-1.52),.012);
+  // izpust varnostnega ventila iz dna v lijak
+  pipe(hydrobox,steel,V(3.8,HY0,-1.5),V(3.8,.36,-1.5),.01);{const fg=new T.CylinderGeometry(.035,.013,.06,20,1,true);geos.add(fg);const fun=new T.Mesh(fg,steel);fun.position.set(3.8,.32,-1.5);hydrobox.add(fun)}
+  pipe(hydrobox,steel,V(3.8,.29,-1.5),V(3.8,.02,-1.5),.013);
+  tag(hydrobox,'HIDROBOKS',3.77,HY1+.16,-1.67,.34).rotation.y=Math.PI/2;
+ }
+ // merilni mesti na ceveh hladiva ob zunanji enoti (izolacija je na mestu meritve odrezana)
+ mount('liquid',root,1.6,.36,.16,'temp',0);mount('gas',root,1.6,.4,.26,'temp',1);
+ // navpični odsek, tanjša cev: merilno mesto zasukano in pomanjšano na premer cevi hladiva
+ for(const [id,k] of [['liquid',.62],['gas',.82]]){const g=ports.get(id);g.rotation.z=Math.PI/2;g.scale.set(1,k,k)}
  tag(annex,'SONDA · SENCA',X0-.065,2.06,-.82,.32).rotation.y=-Math.PI/2;
  const standardPorts=new Map(ports),standardHeads=new Map(heads);let bufferPorts=null,bufferHeads=null;
  let radiatorBay,bufferBay;
@@ -444,6 +468,7 @@ window.createProbeRig=function(T,scene,kit){
  }
  const wires=[cable(),cable()];
  function sync(f){field=f;active=null;
+  const split=CASES[f.caseIndex]?.unit==='split';wsg.visible=!split;hydrobox.visible=split;ports.get('liquid').visible=ports.get('gas').visible=split;supplyTag.position.x=split?4.12:3.95;
   setGauge(f.caseIndex===11&&!f.fixed?2.8:1.7);
   annex.visible=f.caseIndex!==9;
   if(((f.caseIndex>=6&&f.caseIndex<=9)||f.caseIndex===10||f.caseIndex===11)&&!radiatorBay)radiatorBay=createRadiatorBay();

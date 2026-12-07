@@ -1,5 +1,15 @@
 # Spremembe
 
+## 0.44.0 – 2026-12-07
+
+Igra 3D – **split izvedba** toplotne črpalke ob monobloku:
+
+- **Scena za split:** zunanja enota brez vodnega dela in zaslona; na boku servisna ventila hladiva (tanjši tekočinski, debelejši plinski s servisnim priključkom) s holandskimi maticami; izolirani cevi navzdol v nizek bel kanal ob tleh in ob fasadi do kotlovnice; komunikacijski kabel. V kotlovnici **hidroboks** (notranja enota) z zaslonom, lučkama, avtomatskim odzračevalnikom in izpustom v lijak; raztezna posoda, varnostni ventil, črpalka, preklopni ventil in merilnik pretoka so pri splitu v njem, na steni ostane magnetni filter z manometroma.
+- **Štirje nalogi za split:** Ivje na servisnem ventilu (delno odprt tekočinski ventil po montaži), Oljna lisa pod ventilom (puščanje na holandcu), Enoti se ne slišita (prebit komunikacijski kabel), Grgranje v hidroboksu (zaprt avtomatski odzračevalnik). Vidni znaki okvar (ivje, oljna lisa, vijak skozi kabel) izginejo po popravilu.
+- Merilni mesti s kontaktnim termometrom na ceveh hladiva; servisni podatki hladilnega kroga (T uparjanja, pregrevanje, odprtost EEV) na terminalu.
+- Posegi v krog hladiva so v postopkih označeni kot delo serviserja s spričevalom F-plini, električna dela kot delo elektro usposobljene osebe.
+- Seznam nalogov je razdeljen na **Monoblok** in **Split**; opisi na tipki I za servisna ventila, cevi hladiva, komunikacijski kabel in hidroboks.
+
 ## 0.43.2 – 2026-12-04
 
 - Dnevni kviz: na naslednje vprašanje spet greš z **Enter** (vrnjeno iz 0.43.1).

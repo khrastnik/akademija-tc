@@ -190,3 +190,5 @@ main:has(.stage:not(.working)) .belt{display:none}
 .partInfo .piHome{background:#ffffff0d;border-left:3px solid var(--orange);padding:8px 10px;border-radius:4px}
 .partInfo .piSafe{background:#5a1f1626;border:1px solid #c0574066;color:#ffd5c9;padding:8px 10px;border-radius:6px;font-size:14px}
 .partInfo .piClose{color:var(--muted);font-size:13px;margin:4px 0 0}
+
+.mGroup{margin:14px 0 8px;font-size:15px;letter-spacing:.4px;text-transform:uppercase;color:#ffc28a}

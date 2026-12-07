@@ -171,6 +171,7 @@ window.FieldRules=(()=>{
   }
   return no('Poišči mesto naslednjega posega.');
  }
+ Object.assign(parts,{stopValves:'Servisna ventila hladiva',lineset:'Cevi hladiva v kanalu',hydrobox:'Hidroboks · notranja enota',commCable:'Komunikacijski kabel'});
  Object.assign(parts,{radVessel:'Raztezna posoda',radHead:'Termostatska glava',radGauge:'Manometer',emitter:'Radiator',secondaryPump:'Sekundarna obtočna črpalka'});
  Object.assign(labels,{radVessel:'Raztezna posoda',radControl:'Stikalo obtočnega preizkusa',radCup:'Posodica in krpa',radVent:'Odzračevalnik',radPin:'Zatič ventila'});
  labels.regulatorScreen='Zaslon regulatorja';

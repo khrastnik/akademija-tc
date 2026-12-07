@@ -289,6 +289,8 @@
     // Removable front service skin and side skin. The control badge is a separate service target.
     box(.886,1.108,.449,.847,1.338,.051,coat,cover);
     box(1.306,1.108,0,.053,1.339,.901,coat,cover);
+    // Split: zunanja enota nima vodnega dela in zaslona – kondenzator, črpalka, ventil in regulator so v hidroboksu v hiši.
+    const splitUnit=CASES[callbacks.state().f.caseIndex]?.unit==="split";
     const rig=group(ctrl);rig.userData.part="control";
     box(.908,1.427,.491,.485,.156,.035,rubber,rig);
     const lcd=surfaceLabel(.892,1.426,.514,.401,.126,()=>{},rig);
@@ -308,7 +310,7 @@
     cyl(.022,.012,.907,1.293,.504,steel,'z',rig,8);
     surfaceLabel(1.018,1.294,.477,.126,.031,g=>{g.fillStyle='#cbd1c7';g.fillRect(0,0,512,192);g.fillStyle='#26322f';g.font='bold 118px sans-serif';g.fillText('SERVIS',18,135)},rig);
     surfaceLabel(.906,.67,.48,.293,.115,(g,w,h)=>{
-      g.fillStyle="#c4c9bc";g.fillRect(0,0,w,h);g.fillStyle="#28352f";g.font="bold 37px sans-serif";g.fillText("TOPLOLOG  /  MONOBLOK",16,43);
+      g.fillStyle="#c4c9bc";g.fillRect(0,0,w,h);g.fillStyle="#28352f";g.font="bold 37px sans-serif";g.fillText(splitUnit?"TOPLOLOG  /  SPLIT · ZUNANJA":"TOPLOLOG  /  MONOBLOK",16,43,480);
       g.fillRect(16,56,480,3);g.font="23px monospace";g.fillText("MODEL  TL–08  |  UČNA ENOTA",16,88);g.fillText("SERIJA  08.204  /  ZRAK–VODA",16,119);
       for(let i=0;i<92;i++)g.fillRect(19+i*5,138,i%4===0?3:1,38);
     },cover);
@@ -351,7 +353,7 @@
     cyl(.013,.03,1.1,1.085,.272,edge,"y",valve,10);pipe([[1.1,1.07,.272],[1.1,1.0,.26],[1.15,.95,.2]],.007,dark,valve);
     const lever=box(1.025,1.174,.329,.117,.019,.02,red,valve);effects.lever=lever;
     const toAnnex=callbacks.state().f.caseIndex!==9;
-    for(const [y,m] of [[.605,blue],[1.134,red]]){
+    for(const [y,m] of splitUnit?[]:[[.605,blue],[1.134,red]]){
       cyl(.070,.178,1.225,y,.136,brass,"x",internals,6);
       pipe(toAnnex?[[1.22,y,.136],[1.442,y,.136],[1.48,y,-.02],[1.48,y,-1.9],[3.6,y,-1.9]]:[[1.22,y,.136],[1.442,y,.136],[1.48,y,-.02],[1.48,y,-2.085]],.065,rubber);
       cyl(.070,.023,1.48,y,-.34,m,"z");
@@ -478,6 +480,13 @@
       }
     });
     renderer.shadowMap.needsUpdate=true;
+    if(splitUnit){
+      ctrl.visible=false;[filter,pump,valve].forEach(g=>{g.visible=false});
+      internals.children.forEach(g=>{if(g.userData.fieldId==="ref:plate")g.visible=false});
+      // hladivo: vroči plin iz 4-potnega ventila do plinskega servisnega ventila, tekočina od tekočinskega ventila do filtra sušilnika
+      pipe([[1.12,1.02,-.30],[1.2,1.02,-.30],[1.2,.68,-.30],[1.2,.68,.26],[1.33,.68,.26]],.012,copper,internals);
+      pipe([[1.33,.55,.16],[1.24,.55,.16],[1.24,.55,-.03],[1.24,.7,-.03]],.009,copper,internals);
+    }
     return { ...fp, layer, applyState(){fp.sync();renderer.shadowMap.needsUpdate=true},destroy(){
       disposed=true;layer("all");ghostMat.dispose();fp.destroy();
       const gs=new Set(),ms=new Set(),ts=new Set();

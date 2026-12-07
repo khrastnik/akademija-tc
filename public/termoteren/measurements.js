@@ -83,6 +83,7 @@ window.Measurements=(()=>{
   j.last=m.index;j.measureLog??={};j.measureLog[j.phase+':'+m.index]=d.rows.map(r=>r.name+' '+num(r.value)+' '+r.unit).join(' · ')||d.note;
   m.logged=true;if(!m.ports.length)f.measurement=null;return true;
  }
+ Object.assign(ports,{liquid:'Tekočinski vod hladiva (tanjša cev)',gas:'Plinski vod hladiva (debelejša cev)'});
  Object.assign(ports,{top:'Radiator · zgornje merilno mesto',bottom:'Radiator · spodnje merilno mesto'});
  Object.assign(ports,{secUp:'Radiatorska veja · oddajnik A',secDown:'Radiatorska veja · sprejemnik B',bufferIn:'Dvižni vod iz TČ v zalogovnik',bufferOut:'Dvižni vod iz zalogovnika proti radiatorjem'});
  return {spec,ports,data,next,forTest,action,screen,record,stable};
