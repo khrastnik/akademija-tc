@@ -1,5 +1,15 @@
 # Spremembe
 
+## 0.46.0 – 2026-12-08
+
+Igra 3D – **notranjost zunanje enote za split**:
+
+- Pri split nalogih lahko enoto izklopiš na glavnem stikalu in snameš pokrov za ogled; za meritve ga vrneš in napravo vključiš.
+- V predelku ni več vodnega dela, kondenzatorja in merilnika pretoka. Vroči plin gre iz 4-potnega ventila po debelejši cevi na plinski servisni ventil, tekočina pride s tekočinskega ventila skozi filter sušilnik do EEV. Na tlačnem vodu kompresorja je dušilnik hrupa.
+- **Inverter:** zelena krmilna plošča na predelni steni z aluminijastim hladilnikom, kondenzatorji, relejem in opozorilom, da so kondenzatorji po izklopu še nabiti; kabel do kompresorja. Na dnu **dušilka** (reaktor).
+- **Sponke** z oznakami L1 L2 L3 N ⏚ in S1 S2 S3; komunikacijski kabel gre od S-sponk do uvodnice pod servisnima ventiloma.
+- Shema hladilnega kroga na steni predelka pri splitu kaže pot hladiva skozi servisna ventila v hidroboks. Opisi na tipki I za inverter, dušilko in plinski vod.
+
 ## 0.45.0 – 2026-12-08
 
 Igra 3D – **split kot na terenu** in štirje novi split nalogi (zdaj 8):

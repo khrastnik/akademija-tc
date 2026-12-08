@@ -329,7 +329,7 @@
        g.textAlign='left';g.font='bold 26px sans-serif';g.fillText('NEVARNOST',118,46);g.font='20px sans-serif';g.fillText('230/400 V',118,76);g.fillText('Po izklopu počakaj',14,130);g.fillText('5 min (kondenzatorji)',14,156)});
      const wl=new T.Mesh(new T.PlaneGeometry(.15,.085),new T.MeshBasicMaterial({map:warn,toneMapped:false}));wl.position.set(.69,1.6,.1605);power.add(wl);}
     box(.69,1.452,.1,.34,.012,.008,silver,power);
-    ['termGrey','termGrey','termGrey','termBlue','termGY','termGrey','termBlue','termGY'].forEach((m,i)=>{const mm={termGrey,termBlue,termGY}[m];box(.555+i*.038,1.455,.118,.03,.05,.035,mm,power);cyl(.006,.004,.555+i*.038,1.475,.137,silver,'z',power,8)});
+    const terms=[];['termGrey','termGrey','termGrey','termBlue','termGY','termGrey','termBlue','termGY'].forEach((m,i)=>{const mm={termGrey,termBlue,termGY}[m];terms.push(box(.555+i*.038,1.455,.118,.03,.05,.035,mm,power));cyl(.006,.004,.555+i*.038,1.475,.137,silver,'z',power,8)});
     for(const x of [.6,.69,.78]){cyl(.014,.022,x,1.392,.06,gland,'y',power,12);pipe([[x,1.38,.06],[x,1.3,.06],[x-.02,1.22,.03]],.008,dark,power)}
     pipe([[.56,1.405,.034],[.51,1.341,.021],[.51,1.156,-.022]],.014,dark,power);
     cyl(.144,.19,.67,.988,.13,red,"z",pump);
@@ -448,7 +448,7 @@
         line([[320,390],[320,150]],RED);line([[398,120],[520,120],[520,175]],RED);
         line([[520,235],[520,300]],ORANGE);line([[520,360],[520,420],[200,420],[120,420],[120,330]],ORANGE);
         line([[120,270],[120,120],[242,120]],BLUE);line([[320,150],[320,150]],BLUE);line([[300,150],[220,250],[220,300]],BLUE);line([[220,360],[220,390],[262,390]],BLUE);
-        node(320,120,"4-POTNI VENTIL","s tuljavo");node(520,205,"KONDENZATOR","ploščni · voda");node(520,330,"FILTER SUŠILNIK","tekočinski vod");
+        node(320,120,"4-POTNI VENTIL","s tuljavo");node(520,205,splitUnit?"V HIDROBOKS":"KONDENZATOR",splitUnit?"skozi servisna ventila":"ploščni · voda");node(520,330,"FILTER SUŠILNIK","tekočinski vod");
         node(120,300,"EEV","ekspanzijski v.");node(120,90+0,"","");g.clearRect(0,0,0,0);
         node(220,330,"LOČEVALNIK","tekočine");node(340,420,"KOMPRESOR","spodaj zadaj");node(120,190,"UPARJALNIK","lamele zunaj");
         g.fillStyle=RED;g.beginPath();g.arc(372,350,12,0,7);g.fill();g.fillStyle=BLUE;g.beginPath();g.arc(268,250,12,0,7);g.fill();
@@ -481,11 +481,37 @@
     });
     renderer.shadowMap.needsUpdate=true;
     if(splitUnit){
+      // SPLIT · zunanja enota: brez vodnega dela, kondenzatorja in zaslona. V predelku so kompresor z dušilnikom na tlačnem vodu,
+      // ločevalnik tekočine, 4-potni ventil, filter, EEV, inverter (krmilna plošča s hladilnikom in kondenzatorji), dušilka
+      // in sponke L1 L2 L3 N ⏚ za napajanje ter S1 S2 S3 za komunikacijo s hidroboksom. Hladivo gre ven skozi servisna ventila.
       ctrl.visible=false;[filter,pump,valve].forEach(g=>{g.visible=false});
-      internals.children.forEach(g=>{if(g.userData.fieldId==="ref:plate")g.visible=false});
-      // hladivo: vroči plin iz 4-potnega ventila do plinskega servisnega ventila, tekočina od tekočinskega ventila do filtra sušilnika
-      pipe([[1.12,1.02,-.30],[1.2,1.02,-.30],[1.2,.68,-.30],[1.2,.68,.26],[1.33,.68,.26]],.012,copper,internals);
-      pipe([[1.33,.55,.16],[1.24,.55,.16],[1.24,.55,-.03],[1.24,.7,-.03]],.009,copper,internals);
+      const byId=id=>internals.children.find(g=>g.userData.fieldId===id),sg=id=>{const g=group(internals);g.userData.fieldId=id;return g};
+      byId("ref:plate").visible=false;byId("ref:liquid").visible=false;
+      const pcb=mat(0x2f6d3c,.1,.62),capBlue=mat(0x1b2a4a,.2,.5),relay=mat(0x2a5db0,.1,.5),cream=mat(0xe9e6d8,.05,.6),cable=mat(0x8a9092,.05,.6),core=mat(0x3a3f42,.5,.5),winding=mat(0xb5722e,.6,.4);
+      // vroči plin: 4-potni ventil → plinski servisni ventil; dušilnik hrupa na tlačnem vodu
+      const gas=sg("ref:gasline");pipe([[1.12,1.02,-.30],[1.2,1.02,-.30],[1.2,.68,-.30],[1.2,.68,.26],[1.33,.68,.26]],.012,copper,gas);
+      cyl(.026,.1,1.08,.88,-.255,copper,"y",gas,16);for(const y of [.83,.93])cyl(.014,.012,1.08,y,-.255,copper,"y",gas,16);
+      // tekočina: tekočinski servisni ventil → filter → EEV → razdelilnik uparjalnika
+      const liq=sg("ref:liquid");pipe([[1.33,.55,.16],[1.24,.55,.16],[1.24,1.36,.16],[1.24,1.36,-.32],[.47,1.36,-.32]],.009,copper,liq);
+      // inverter: zelena krmilna plošča na predelni steni, aluminijast hladilnik, elektrolitski kondenzatorji, rele, priključki
+      const inv=sg("info:inverter");
+      box(.458,1.02,-.1,.012,.34,.3,pcb,inv);
+      box(.49,1.12,-.16,.05,.1,.14,silver,inv);for(let k=0;k<7;k++)box(.52,1.12,-.22+k*.02,.02,.1,.004,silver,inv);
+      for(const z of [-.2,-.14,-.08])cyl(.022,.06,.494,.92,z,capBlue,"x",inv,16);
+      box(.476,.95,.0,.03,.05,.04,relay,inv);box(.47,1.1,.02,.02,.04,.05,cream,inv);box(.47,1.16,.02,.02,.03,.06,cream,inv);
+      for(const [y,z] of [[1.04,-.02],[1.0,.03],[.88,.02]])box(.468,y,z,.008,.02,.02,dark,inv);
+      {const l=surfaceLabel(.4655,1.17,-.02,.09,.03,(g,w,h)=>{g.fillStyle="#f2f1e8";g.fillRect(0,0,w,h);g.fillStyle="#1d2a2c";g.font="bold 92px sans-serif";g.fillText("INVERTER",24,130,470)},inv);l.rotation.y=Math.PI/2}
+      {const l=surfaceLabel(.4655,.84,-.1,.12,.04,(g,w,h)=>{g.fillStyle="#f5c400";g.fillRect(0,0,w,h);g.fillStyle="#111";g.font="bold 64px sans-serif";g.fillText("⚡ 5 min po izklopu",14,90,484);g.font="50px sans-serif";g.fillText("kondenzatorji so nabiti",14,160,484)},inv);l.rotation.y=Math.PI/2}
+      pipe([[.47,1.18,.0],[.52,1.36,.06],[.6,1.45,.1]],.006,dark,inv);
+      pipe([[.47,.88,-.22],[.7,.8,-.22],[.99,.79,-.24]],.007,dark,inv);
+      // dušilka (reaktor) na dnu predelka
+      const rea=sg("info:reactor");box(.6,.5,-.05,.09,.07,.08,core,rea);for(const x of [.578,.622])cyl(.03,.075,x,.5,-.05,winding,"z",rea,16);
+      pipe([[.6,.54,-.05],[.5,.7,-.05],[.47,.86,-.08]],.005,dark,rea);
+      // sponke: L1 L2 L3 N ⏚ za napajanje, S1 S2 S3 za komunikacijski kabel do hidroboksa
+      const termGreyS=mat(0x8d9493,.05,.6);terms[6].material=terms[7].material=termGreyS;
+      mesh(new T.PlaneGeometry(.304,.026),new T.MeshBasicMaterial({map:canvasTex(1024,88,(g,w,h)=>{g.fillStyle="#e9ebe6";g.fillRect(0,0,w,h);g.fillStyle="#1d2a2c";g.font="bold 60px sans-serif";g.textAlign="center";
+        ["L1","L2","L3","N","⏚","S1","S2","S3"].forEach((t,i)=>{g.fillStyle=i>4?"#1f5f8b":"#1d2a2c";g.fillText(t,(i+.5)*w/8,62)})}),toneMapped:false}),.688,1.415,.12,power).castShadow=false;
+      const comm=sg("commCable");pipe([[.783,1.43,.13],[.8,1.3,.15],[1.1,1.05,.2],[1.28,.6,.21],[1.335,.44,.21]],.006,cable,comm);
     }
     return { ...fp, layer, applyState(){fp.sync();renderer.shadowMap.needsUpdate=true},destroy(){
       disposed=true;layer("all");ghostMat.dispose();fp.destroy();

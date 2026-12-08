@@ -50,6 +50,7 @@ window.FieldRules=(()=>{
   dryer:{name:'Filter sušilnik',info:'Na tekočinskem vodu, lovi vlago in delce. Zamašen: cev za njim je hladnejša, pregrevanje visoko. Samo ogled.'},
   accumulator:{name:'Ločevalnik tekočine',info:'Pred kompresorjem. Zadrži kapljevito hladivo, da ne pride v kompresor. Samo ogled.'},
   plate:{name:'Kondenzator (ploščni prenosnik)',info:'Tu hladivo odda toploto vodi za ogrevanje. Hladivo in voda se ne mešata.'},
+  gasline:{name:'Plinski vod do servisnega ventila (split)',info:'Debelejša cev: vroči plin iz 4-potnega ventila gre skozi plinski servisni ventil v kondenzator v hidroboksu. Samo ogled – poseg s spričevalom.'},
   liquid:{name:'Tekočinski vod',info:'Tanjša cev: hladivo v tekočem stanju gre od izmenjevalnika skozi filter sušilnik do EEV.'},
   ports:{name:'Servisna priključka – visoki (rdeča) in nizki tlak (modra)',info:'Ponavadi ob stranskem pokrovu, da sta dosegljiva brez razstavljanja. Tu serviser s spričevalom priklopi manometre. Brez spričevala ne odpiraj kap.'},
   hp:{name:'Visokotlačno stikalo',info:'Izklopi kompresor, če tlak preveč naraste – na primer ko ni pretoka vode.'},
@@ -89,7 +90,8 @@ window.FieldRules=(()=>{
    if(!has('meter'))return need('meter');
    return ok('Odpri nastavitve ogrevanja',.65,()=>{f.configOpen=true});
   }
-  if(c.independent&&['isolator','water','cover','screw'].includes(type))return no('Za servisno diagnostiko pusti napravo v obratovanju.');
+  if(c.independent&&(type==='water'||c.unit!=='split'&&['isolator','cover','screw'].includes(type)))return no('Za servisno diagnostiko pusti napravo v obratovanju.');
+  // split: pokrov zunanje enote lahko snameš za ogled (prej izklopi in zavaruj), za meritve ga vrneš in napravo vključiš
   if(Mentor.pending(j,c))return no('Odpri delovni nalog (J) in presodi dokaze.');
   if(c.station&&j.phase==='procedure'&&!['tool','kit'].includes(type)){
    const step=f.radStep||0;
