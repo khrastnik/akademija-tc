@@ -1,4 +1,4 @@
-/* Nalogi za split izvedbo (8): zunanja enota s kompresorjem, v hiši hidroboks s kondenzatorjem in vodnim delom,
+/* Nalogi za split izvedbo (9): zunanja enota s kompresorjem, v hiši hidroboks s kondenzatorjem in vodnim delom,
    med njima par cevi hladiva in komunikacijski kabel. Vrednosti so simulirane za učne namene.
    Posegi v krog hladiva so tu samo opisani: izvaja jih serviser s spričevalom F-plini. */
 (() => {
@@ -489,6 +489,65 @@
       effect: 'Hladen izpih se je odbil nazaj na uparjalnik. Zrak na vstopu je bil 5 K hladnejši od zunanjega, lamele so hitro zaledenele in enota se je ves čas odtajevala namesto grela.',
       fix: 'Drva so prestavljena, razdalje preverjene, lamele odtajane. Zrak na vstopu je enak zunanjemu, odtajevanje redko.',
       lesson: 'Pred vsako meritvijo hladilnega kroga poglej okolico zunanje enote. Veliko »okvar« je v resnici ovira, ki enoti krade svež zrak.',
+    },
+  });
+  // S9 · Ohlapna žila na sponki S2 v zunanji enoti
+  CASES.push({
+    unit: 'split',
+    look: 'loose', title: 'Napaka prihaja in odhaja', location: 'Murska Sobota', model: 'Split 8 kW · zunanja enota + hidroboks', weather: '−2 °C · veter',
+    customer: 'Naprava nekaj dni dela normalno, potem se sredi noči ustavi z napako komunikacije. Ko jo izklopimo in vklopimo, spet dela. Lani jeseni so v zunanji enoti menjali krmilno ploščo.',
+    source: 'https://khrastnik.github.io/akademija-tc/kode/', sourceTitle: 'Kode napak',
+    independent: true, decisive: 2,
+    reportDiagnosis: 'Žila komunikacijskega kabla na sponki S2 v zunanji enoti ni bila privita do konca – najverjetneje od menjave krmilne plošče. Ob tresljajih ventilatorja, vetru in temperaturnih spremembah je stik občasno popustil, zato je napaka komunikacije prihajala in odhajala. Plastika ob sponki je že potemnela od gretja.',
+    reportCheck: 'Žile so privite s predpisanim momentom in preizkušene s potegom, potemnela sponka je zamenjana. Komunikacija je 100 %, v treh dneh ni nove napake.',
+    tests: [
+      { part: 'hydrobox', tool: 'meter', label: 'Zgodovina napak in stanje komunikacije', required: true,
+        before: 'V 7 dneh 11 napak komunikacije, večinoma ponoči ob vetru in mrazu. Ta trenutek je uspešnih 93 % sporočil – pri brezhibni povezavi bi jih bilo 100 %.',
+        after: 'Uspešnih sporočil 100 %. V treh dneh po popravilu ni nove napake komunikacije.',
+        display: { title: 'KOMUNIKACIJA', points: [], rows: [['Uspešna sporočila', '%', 93, 100], ['Napake v 7 dneh', '', 11, 0]] } },
+      { part: 'commCable', tool: 'inspect', label: 'Pregled komunikacijskega kabla ob enoti in v kanalu',
+        before: 'Kabel je cel, plašč nepoškodovan, ob enoti povezan s cevmi in v kanalu pritrjen.', after: 'Kabel je cel in pritrjen.' },
+      { part: 'commTerm', tool: 'inspect', label: 'Pregled sponk S1 S2 S3 (izklopljena naprava, brez pokrova)', required: true,
+        before: 'Vijak sponke S2 je odvit za pol obrata, žila se ob dotiku premakne in je napol izvlečena. Plastika okoli sponke je potemnela. S1 in S3 sta privita.',
+        after: 'Vse žile so privite s predpisanim momentom in prestanejo potezni preizkus. Potemnela sponka je zamenjana.' },
+      { part: 'lineset', tool: 'thermo', label: 'Kontaktni temperaturi cevi hladiva',
+        before: 'Tekočinski vod 32 °C, plinski vod 65 °C – ko naprava dela, dela normalno.', after: 'Tekočinski vod 32 °C, plinski vod 65 °C.',
+        display: { title: 'CEVI HLADIVA', points: ['liquid', 'gas'], rows: [['Tekočinski', '°C', 32, 32], ['Plinski', '°C', 65, 65]] } },
+    ],
+    diagnoses: ['Ohlapna žila na komunikacijski sponki S2', 'Okvarjena krmilna plošča zunanje enote', 'Poškodovan komunikacijski kabel ob fasadi'], cause: 0,
+    repairs: ['Elektro usposobljena oseba privije žile s predpisanim momentom in zamenja potemnelo sponko', 'Ponovno zamenjaj krmilno ploščo', 'Zamenjaj ves komunikacijski kabel'], fix: 0,
+    procedure: ['Napravo izklopi, zavaruj in počakaj, da se kondenzatorji izpraznijo.', 'Elektro usposobljena oseba privije žile in zamenja potemnelo sponko.', 'Vklopi in spremljaj komunikacijo nekaj dni.'],
+    adjustment: { target: 'hydrobox', tool: 'meter', open: 'Odpri postopek na servisnem terminalu',
+      instruction: 'Pojdi do hidroboksa v kotlovnici in s servisnim terminalom odpri postopek.',
+      stepsTitle: 'Privijanje sponk v zunanji enoti',
+      stepsIntro: 'To je električno delo v predalu zunanje enote. Na sponkah je lahko omrežna napetost, inverter pa ostane nabit še nekaj minut po izklopu. Izberi korake v pravem vrstnem redu.',
+      steps: [
+        { text: 'Izklopi napravo na glavnem stikalu in jo zavaruj pred ponovnim vklopom.', who: ELEKTRO, why: 'Nihče ne sme med delom vklopiti naprave.' },
+        { text: 'Počakaj vsaj 5 minut in izmeri, da na sponkah ni napetosti.', who: ELEKTRO, why: 'Kondenzatorji inverterja ostanejo nabiti tudi po izklopu.' },
+        { text: 'Zamenjaj potemnelo sponko in na novo privij žilo S2.', who: ELEKTRO, why: 'Pregreta plastika ne drži več dobro. Žila mora biti v celoti pod vijakom.' },
+        { text: 'Privij vse sponke (L, N, ⏚, S1, S2, S3) s predpisanim momentom.', who: ELEKTRO, why: 'Kjer je popustila ena, so lahko ohlapne tudi druge.' },
+        { text: 'Na vsaki žili naredi potezni preizkus.', who: ELEKTRO, why: 'Rahel poteg pokaže, ali žila res drži. Pogled ni dovolj.' },
+        { text: 'Namesti pokrov, vklopi napravo in preveri komunikacijo.', who: 'Serviser', why: 'Enoti se morata ob zagonu povezati brez napake.' },
+      ],
+      title: 'Servisni terminal · preverjanje', intro: 'Sponke so privite in naprava je vključena. Kaj preveriš?',
+      label: 'Preverjanje', choices: ['Uspešna sporočila in zgodovino napak čez nekaj dni', 'Tlak vode v krogu', 'Pregrevanje hladiva'], expected: 0,
+      confirm: 'Preveri', wrong: 'To ne pokaže, ali je povezava zdaj zanesljiva.', done: 'Sponke so privite. Pretekli so trije simulirani dnevi.' },
+    hints: {
+      measure: ['Napaka, ki pride in sama izgine, pogosto pomeni slab stik, ne pokvarjenega dela.',
+        'Kdo je nazadnje delal v enoti? Po menjavi plošče preveri, ali so vse žile dobro privite.',
+        'Sponke so pod pokrovom zunanje enote. Napravo najprej izklopi in zavaruj, šele nato snemi pokrov.'],
+      procedure: ['Na sponkah dela elektro usposobljena oseba – po izklopu, čakanju in meritvi odsotnosti napetosti.'],
+      verify: ['Ponovi pregled sponk in preveri stanje komunikacije.'],
+    },
+    evidenceQuestion: 'Kateri podatek najbolje pokaže, zakaj se povezava občasno prekine?',
+    weakEvidence: 'Ta podatek kaže, da se povezava prekinja, ne pa, zakaj. Lahko se vrneš na teren.',
+    missingEvidence: 'Za utemeljitev poveži občasne napake s stanjem sponke S2.',
+    verifyPrompt: 'Pred zaključkom ponovi pregled sponk in stanje komunikacije.',
+    lesson: {
+      cause: 'Pri menjavi krmilne plošče žila na sponki S2 ni bila privita do konca.',
+      effect: 'Stik je bil včasih dober, včasih ne. Ob tresljajih in mrazu je povezava popustila, hidroboks ni dobil odgovora in je napravo ustavil. Spoj se je grel in plastika je potemnela.',
+      fix: 'Elektro usposobljena oseba je zamenjala sponko, privila vse žile in naredila potezni preizkus. Komunikacija je 100 %.',
+      lesson: 'Občasna napaka po posegu v enoto najpogosteje pomeni ohlapen spoj. Preden menjaš drag del, pri izklopljeni napravi preglej in privij sponke.',
     },
   });
 })();

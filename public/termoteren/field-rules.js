@@ -17,6 +17,8 @@ window.FieldRules=(()=>{
   const assemble=()=>f.opened||f.screws.length?'cover':f.drained?'water':'isolator';
   if(j.phase==='done'||j.phase==='diagnose'||j.phase==='repair')return 'tablet';
   if(j.phase==='measure'||j.phase==='verify'){
+   // sponke v zunanji enoti pregledaš samo pri izklopljeni napravi brez pokrova
+   if(c.independent&&c.tests[j.chosenTest]?.part==='commTerm'){if(f.drained)return 'water';if(!f.isolated)return 'isolator';if(!f.opened)return 'cover';return tool('inspect','commTerm')}
    if(f.opened||f.screws.length||f.isolated||f.drained)return assemble();
    const arr=j.phase==='verify'?j.verified:j.read;
    const t=c.independent?c.tests[j.chosenTest]:c.tests.find((t,i)=>t.required&&!arr.includes(i));
@@ -141,7 +143,8 @@ window.FieldRules=(()=>{
    const part=type==='test'?value:type;
    if(!parts[part])return no('Ta del trenutno ne zahteva posega.');
    if(!f.held)return no('Vzemi merilno orodje iz kovčka.');
-   if(f.isolated||f.opened||f.screws.length||f.drained)return no('Za primerljivo meritev sestavi napravo in obnovi preizkusno stanje.');
+   if(part==='commTerm'&&!f.opened)return no('Sponke so pod pokrovom: napravo izklopi, zavaruj in snemi pokrov.');
+   if((f.isolated||f.opened||f.screws.length||f.drained)&&part!=='commTerm')return no('Za primerljivo meritev sestavi napravo in obnovi preizkusno stanje.');
    const i=c.tests.findIndex(t=>t.part===part&&t.tool===f.held);
    if(i<0)return no('To orodje na tem delu ne da uporabnega odčitka.');
    return ok(c.tests[i].label,.55,()=>{const list=j.phase==='verify'?j.verified:j.read;if(!list.includes(i))list.push(i);j.last=i});
@@ -179,7 +182,7 @@ window.FieldRules=(()=>{
   return no('Poišči mesto naslednjega posega.');
  }
  Object.assign(parts,{stopValves:'Servisna ventila hladiva',lineset:'Cevi hladiva v kanalu',hydrobox:'Hidroboks · notranja enota',commCable:'Komunikacijski kabel',
-  hbSensor:'Tipalo tekočine hladiva',hbHeater:'Rezervni grelnik',hbFilter:'Filter na povratku v hidroboks',hbVent:'Avtomatski odzračevalnik'});
+  hbSensor:'Tipalo tekočine hladiva',hbHeater:'Rezervni grelnik',hbFilter:'Filter na povratku v hidroboks',hbVent:'Avtomatski odzračevalnik',commTerm:'Sponke S1 S2 S3 v zunanji enoti'});
  labels.hbCover='Sprednji pokrov hidroboksa';
  Object.assign(parts,{radVessel:'Raztezna posoda',radHead:'Termostatska glava',radGauge:'Manometer',emitter:'Radiator',secondaryPump:'Sekundarna obtočna črpalka'});
  Object.assign(labels,{radVessel:'Raztezna posoda',radControl:'Stikalo obtočnega preizkusa',radCup:'Posodica in krpa',radVent:'Odzračevalnik',radPin:'Zatič ventila'});

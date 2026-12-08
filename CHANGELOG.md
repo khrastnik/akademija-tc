@@ -1,5 +1,14 @@
 # Spremembe
 
+## 0.47.0 – 2026-12-08
+
+Igra 3D – nov split nalog **Napaka prihaja in odhaja** (zdaj 9 split nalogov):
+
+- Občasna napaka komunikacije po lanski menjavi krmilne plošče. Vzrok je ohlapna žila na sponki S2 v zunanji enoti: vijak odvit, žila napol izvlečena, plastika ob sponki potemnela.
+- Prvi nalog, pri katerem moraš v zunanjo enoto: napravo izklopiš in zavaruješ, snameš pokrov in pregledaš sponke. Za meritve na terminalu pokrov vrneš in napravo vključiš. Pri kontroli se pregled sponk ponovi.
+- Popravilo je opisano kot delo elektro usposobljene osebe: čakanje na izpraznitev kondenzatorjev inverterja, meritev odsotnosti napetosti, zamenjava potemnele sponke, privijanje vseh sponk s predpisanim momentom in potezni preizkus.
+- Opis na tipki I za sponke S1 S2 S3.
+
 ## 0.46.0 – 2026-12-08
 
 Igra 3D – **notranjost zunanje enote za split**:

@@ -134,6 +134,16 @@
     for(const y of [.19,.52])box(lineset,1.6,y,.21,.068,.02,.172,material(0xe8e8e4,0,.7));
     for(const z of [.25,-.5,-1.3])box(lineset,1.6,.134,z,.17,.006,.02,zinc);
     // komunikacijski kabel: iz enote v kanal; pri nalogu s poškodbo teče po fasadi nad kanalom pod novo fasadno letvijo
+    // Sponke S1 S2 S3 v električnem predalu zunanje enote (vidne brez pokrova). Pri nalogu »prihaja in odhaja« je žila na S2 ohlapna:
+    // vijak odvit, žila izvlečena, plastika ob sponki potemnela.
+    const commTerm=group(splitOut,0,0,0,'commTerm');
+    {const hm=keep(new T.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));const h=box(commTerm,.783,1.45,.145,.13,.07,.03,hm);h.castShadow=h.receiveShadow=false}
+    const looseWire=group(commTerm,0,0,0);
+    {const cu=material(0xc8783e,.8,.3),soot=material(0x2b1f16,0,.9);
+     cylinder(looseWire,.783,1.483,.147,.0065,.014,steel,'z');                       // odvit vijak štrli iz sponke
+     line(looseWire,[.783,1.44,.14],[.79,1.405,.162],.0042,cu);line(looseWire,[.786,1.442,.14],[.795,1.41,.16],.0018,cu);
+     line(looseWire,[.79,1.405,.162],[.8,1.33,.16],.006,material(0x8a9092,.05,.6));
+     box(looseWire,.783,1.462,.1362,.026,.022,.002,soot);box(looseWire,.783,1.444,.1364,.03,.008,.002,soot)}
     const commCable=group(splitOut,0,0,0,'commCable');
     // iz uvodnice pod ventiloma, med cevema navzdol v kanal (sponke S1 S2 S3 v enoti)
     cylinder(commCable,1.338,.44,.21,.013,.02,black,'x');line(commCable,[1.34,.44,.21],[1.6,.44,.21],.007,cableGrey);line(commCable,[1.6,.44,.21],[1.6,.13,.21],.007,cableGrey);
@@ -420,7 +430,7 @@
       const clogged=level===0&&!fixed&&!field.drained;gauges[0](clogged?1.9:1.75);gauges[1](clogged?1.0:1.6);
       // pri splitu so črpalka, preklopni ventil, zaporna ventila in merilnik pretoka v hidroboksu, na steni ostane magnetni filter
       const split=CASES[level]?.unit==='split',look=CASES[level]?.look;flowPoint.visible=!split;returnPoint.visible=valvePoint.visible=water.visible=!split;
-      splitOut.visible=split;frost.visible=look==='frost'&&!fixed;oil.visible=look==='oil'&&!fixed;facadeCable.visible=look==='cable'&&!fixed;
+      splitOut.visible=split;looseWire.visible=look==='loose'&&!fixed;frost.visible=look==='frost'&&!fixed;oil.visible=look==='oil'&&!fixed;facadeCable.visible=look==='cable'&&!fixed;
       filterSocket.visible=filterOut;
       setModule(cartridge,!filterOut,repair&&level===0&&!fixed?'filterCap':null);
       extracted.visible=filterOut;
