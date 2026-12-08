@@ -127,11 +127,16 @@
     // bel instalacijski kanal ob tleh: od enote do fasade in ob fasadi do kotlovnice, s pokrovom
     const lid=material(0xd5d8d3,.05,.6);
     box(lineset,1.6,.075,-.86,.16,.11,2.36,pvc);box(lineset,1.6,.132,-.86,.15,.004,2.34,lid);
-    box(lineset,2.6,.075,-2.03,2.0,.11,.14,pvc);box(lineset,2.6,.132,-2.03,1.98,.004,.13,lid);
+    box(lineset,2.53,.075,-2.03,1.86,.11,.14,pvc);box(lineset,2.53,.132,-2.03,1.84,.004,.13,lid);
+    // ob zunanji steni kotlovnice do preboja pod hidroboksom; zaključna kapa na steni
+    box(lineset,3.47,.075,-1.72,.14,.11,.8,pvc);box(lineset,3.47,.132,-1.72,.13,.004,.78,lid);box(lineset,3.534,.1,-1.38,.012,.15,.17,lid);
+    // cevi in kabel so ob enoti povezani z belim trakom
+    for(const y of [.19,.52])box(lineset,1.6,y,.21,.068,.02,.172,material(0xe8e8e4,0,.7));
     for(const z of [.25,-.5,-1.3])box(lineset,1.6,.134,z,.17,.006,.02,zinc);
     // komunikacijski kabel: iz enote v kanal; pri nalogu s poškodbo teče po fasadi nad kanalom pod novo fasadno letvijo
     const commCable=group(splitOut,0,0,0,'commCable');
-    line(commCable,[1.32,.82,.05],[1.6,.82,.05],.007,cableGrey);line(commCable,[1.6,.82,.05],[1.6,.13,.05],.007,cableGrey);
+    // iz uvodnice pod ventiloma, med cevema navzdol v kanal (sponke S1 S2 S3 v enoti)
+    cylinder(commCable,1.338,.44,.21,.013,.02,black,'x');line(commCable,[1.34,.44,.21],[1.6,.44,.21],.007,cableGrey);line(commCable,[1.6,.44,.21],[1.6,.13,.21],.007,cableGrey);
     const facadeCable=group(commCable,0,0,0);
     line(facadeCable,[1.7,.13,-1.95],[1.7,.92,-2.07],.007,cableGrey);
     line(facadeCable,[1.7,.92,-2.07],[3.55,.92,-2.07],.007,cableGrey);
@@ -305,6 +310,13 @@
       for(let k=0;k<70;k++){const x=random()*256,y=40+random()*216,r=6+random()*22;const b=g.createRadialGradient(x,y,0,x,y,r);b.addColorStop(0,'rgba(255,255,255,.85)');b.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=b;g.fillRect(x-r,y-r,2*r,2*r)}
       const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return keep(t)})();
     const frostMat=new T.MeshStandardMaterial({map:frostTex,transparent:true,roughness:.7,metalness:0,depthWrite:false});keep(frostMat);
+    // Drva, zložena tik pred ventilatorjem (split nalog »Drva pred enoto«): izpih se odbije nazaj na uparjalnik.
+    const woodPile=group(fixtures,0,0,0);
+    {const logGeo=keep(new T.CylinderGeometry(1,1,1,9));logGeo.rotateX(Math.PI/2);const end=material(0xc79a62,0,.9);
+     const barks=[material(0x5a4430,0,.95),material(0x6b5238,0,.95),material(0x4b3a2a,0,.95)];
+     for(const x of [-1.12,.22])box(woodPile,x,.04,.98,.08,.06,.42,material(0x7a6248,0,.9));
+     for(let row=0;row<6;row++)for(let k=0;k<11;k++){const r=.05+random()*.016,x=-1.1+k*.13+(row%2)*.06+random()*.02;if(x>.27)continue;
+      const o=mesh(woodPile,logGeo,[barks[(row+k)%3],end,end],x,.12+row*.115,.98+(random()-.5)*.04,r,r,.3+random()*.06);o.rotation.z=random()*3}}
     const ice=group(fixtures,0,0,0);ice.userData.part='coil';
     box(ice,-.45,1.11,-.54,1.64,1.30,.05,frostMat);
     box(ice,-1.36,1.11,-.02,.05,1.30,.88,frostMat);
@@ -423,7 +435,8 @@
       leaves.forEach((g,i)=>{
         g.visible=level===1&&!fixed&&!clean.includes(i);setTag(g,repair?'leaf:'+i:null);g.userData.part='coil';g.scale.set(1,1,1);
       });
-      ice.visible=level===12&&!fixed;
+      const woodLook=look==='wood'&&!fixed;woodPile.visible=woodLook;
+      ice.visible=(level===12&&!fixed)||woodLook;ice.children.forEach((o,i)=>{o.visible=i<2||level===12});
       shaded.visible=level===2;
       setTag(shaded,repair&&removed&&level===2?'newMount':null);
       wallSensor.visible=level!==5&&!(level===2&&removed);

@@ -1,5 +1,15 @@
 # Spremembe
 
+## 0.45.0 – 2026-12-08
+
+Igra 3D – **split kot na terenu** in štirje novi split nalogi (zdaj 8):
+
+- **Hidroboks z notranjostjo:** sprednji pokrov z zaslonom drži na dveh vijakih spodaj in ga lahko snameš (prislonjen ob steno). Pod njim: zaprta elektro omarica z opozorilom 230 V, kondenzator (ploščni prenosnik v izolaciji) s štirimi priključki, cevi hladiva (vroči plin zgoraj, tekočina spodaj), tipalo tekočine hladiva v objemki, posoda rezervnega grelnika 3 kW s termično varovalko, avtomatski odzračevalnik, varnostni ventil 3 bar s prozorno cevjo do lijaka, obtočna črpalka, merilnik pretoka, raztezna posoda 8 L na stranici in manometer.
+- **Pod hidroboksom:** holandca hladiva z izoliranima cevema, kanal za cevi hladiva od preboja stene, zaporna ventila (rdeč dvižni, moder povratni) in filter na povratku; voda gre od tu v glavni vod ob steni.
+- **Zunaj:** kanal ob fasadi se nadaljuje ob steni kotlovnice do preboja z zaključno kapo; komunikacijski kabel iz uvodnice pod ventiloma, med cevema, povezan z belim trakom.
+- **Novi nalogi:** Račun za elektriko se je podvojil (prezgodaj dovoljen rezervni grelnik), Odčitki se ne ujemajo (tipalo hladiva zdrsnilo s cevi), Mulj iz starih radiatorjev (zamašen filter pred hidroboksom), Drva pred enoto (izpih kroži nazaj na uparjalnik). Pri nalogu z odzračevalnikom je ta zdaj pod pokrovom.
+- Zaslon hidroboksa kaže napako ali vklop grelnika glede na nalog; opisi na tipki I za vse nove dele.
+
 ## 0.44.0 – 2026-12-07
 
 Igra 3D – **split izvedba** toplotne črpalke ob monobloku:

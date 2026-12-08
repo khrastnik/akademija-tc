@@ -58,6 +58,9 @@ const precision=id=>['panelRest','panelMount','filterCap','basinDrop','cleanFilt
   if(level!==9&&(rect(3.5,3.7,-2.1,.12)||rect(3.5,3.98,-.08,.12)||rect(4.82,6,-.08,.12)||rect(5.22,6,-2.1,-1.3)))return false;
   if(level===9&&(rect(2.12,3.18,-1.82,-1.05)||rect(3.25,5.98,-2.05,-.91)))return false;
   if(((level>=6&&level<=8)||level===10||level===11)&&rect(-6,-3.08,-2.05,-.91))return false;
+  const sc=CASES[level];
+  if(sc?.unit==='split'&&rect(3.5,4.05,-1.85,-1.26))return false; // hidroboks na steni kotlovnice
+  if(sc?.look==='wood'&&!state().f.fixed&&rect(-1.25,.35,.8,1.4))return false; // drva pred enoto
   return !(state().f.opened&&rect(2.86,3.83,.59,1.18))
  }
  function idOf(obj){

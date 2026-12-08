@@ -90,15 +90,15 @@ window.createProbeRig=function(T,scene,kit){
  const lamp=new T.PointLight(0xfff1d8,2.2,5.5,1.6);lamp.position.set(4.6,H-.25,-1.0);annex.add(lamp);
  box(annex,material(0xfff6e0,0,.3),4.6,H-.03,-1.0,.5,.03,.12);
  // dvižni (zgoraj) in povratni (spodaj) vod ob zadnji steni
- pipe(annex,copper,V(X0,SUP,AZ),V(4.6,SUP,AZ),.039);
+ const supA=pipe(annex,copper,V(X0,SUP,AZ),V(4.6,SUP,AZ),.039);
  pipe(annex,copper,V(4.6,SUP,AZ),V(5.12,SUP,AZ),.039);
  pipe(annex,copper,V(5.12,SUP,AZ),V(5.12,SUP,-2.08),.039);                       // proti radiatorjem v hišo
- pipe(annex,copper,V(X0,RET,AZ),V(5.3,RET,AZ),.039);
+ const retA=pipe(annex,copper,V(X0,RET,AZ),V(5.3,RET,AZ),.039);
  pipe(annex,copper,V(5.3,RET,AZ),V(5.3,RET,-2.08),.039);                          // povratek iz hiše
  pipe(annex,copper,V(4.6,SUP,AZ),V(4.6,1.62,AZ),.039);                            // veja bojlerja navzgor
  pipe(annex,copper,V(4.6,1.62,AZ),V(5.32,1.62,AZ),.039);
  pipe(annex,copper,V(5.42,.42,AZ),V(5.3,.42,AZ),.03);pipe(annex,copper,V(5.3,.42,AZ),V(5.3,RET,AZ),.03);
- for(const [a,b,y] of [[X0,3.72,SUP],[X0,3.72,RET],[4.2,4.28,SUP],[4.97,5.04,SUP],[4.5,4.53,RET]])pipe(annex,insul,V(a,y,AZ),V(b,y,AZ),.06);
+ const insA=[];for(const [a,b,y] of [[X0,3.72,SUP],[X0,3.72,RET],[4.2,4.28,SUP],[4.97,5.04,SUP],[4.5,4.53,RET]]){const o=pipe(annex,insul,V(a,y,AZ),V(b,y,AZ),.06);if(a===X0)insA.push(o)}
  // bojler v desnem kotu
  pipe(annex,boilerMat,V(5.6,.12,-1.68),V(5.6,1.86,-1.68),.3);
  // Bojler: obokan vrh z anodo in iztokom tople vode, nogice, termometer, potopno tipalo TČ, prirobnica električnega grelca, dotok hladne vode, tipska ploščica.
@@ -199,24 +199,141 @@ window.createProbeRig=function(T,scene,kit){
  mount('boiler',annex,4.95,1.62,AZ,'temp',0);mount('radiator',annex,4.86,SUP,AZ,'temp',1);
  // Referenčna sonda za zrak: v senci na zahodni steni kotlovnice, ob zunanjem tipalu – ne za enoto, kjer enota sesa hladen zrak.
  mount('air',annex,X0-.105,1.9,-.82,'air',0);ports.get('air').rotation.y=-Math.PI/2;
- // SPLIT · hidroboks (notranja enota) na levi steni kotlovnice: kondenzator, črpalka, preklopni ventil, raztezna posoda,
- // varnostna skupina in merilnik pretoka so v ohišju. Zgoraj avtomatski odzračevalnik s kapico, spredaj zaslon regulatorja.
+ // SPLIT · hidroboks (notranja enota) na levi steni kotlovnice, kot ga srečaš na terenu: belo ohišje s sprednjim pokrovom na dveh
+ // vijakih spodaj (na pokrovu zaslon). Pod pokrovom: zaprta elektro omarica, kondenzator (ploščni prenosnik v izolaciji), posoda
+ // rezervnega grelnika z avtomatskim odzračevalnikom in varnostnim ventilom, obtočna črpalka, merilnik pretoka, raztezna posoda na
+ // desni stranici, manometer, tipalo tekočine hladiva na cevi. Spodaj: holandca hladiva, dvižni in povratni vod z zapornima
+ // ventiloma in filtrom, prozorna cev varnostnega ventila v lijak. Cevi hladiva pridejo skozi steno v belem kanalu.
  const hydrobox=new T.Group();hydrobox.userData.fieldId='hydrobox';annex.add(hydrobox);
- {const HX0=3.6,HX1=3.93,HY0=.55,HY1=1.45,HZ0=-1.95,HZ1=-1.39,HZ=(HZ0+HZ1)/2,shell=material(0xeef0ec,.08,.42),trim=material(0x5b6265,.2,.6);mats.add(shell);mats.add(trim);
-  box(hydrobox,shell,(HX0+HX1)/2,(HY0+HY1)/2,HZ,HX1-HX0,HY1-HY0,HZ1-HZ0);
-  box(hydrobox,trim,HX1+.002,HY0+.07,HZ,.006,.1,HZ1-HZ0-.04);for(let k=0;k<6;k++)box(hydrobox,black,HX1+.006,HY0+.035+k*.013,HZ,.004,.004,HZ1-HZ0-.08);
-  const face=(w,h,draw)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);draw(c.getContext('2d'),c.width,c.height);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;textures.push(tx);const mm=new T.MeshBasicMaterial({map:tx,toneMapped:false});mats.add(mm);const pg=new T.PlaneGeometry(w,h);geos.add(pg);const o=new T.Mesh(pg,mm);o.rotation.y=Math.PI/2;return o};
-  const screen=face(.22,.12,(g,w,h)=>{g.fillStyle='#0f1416';g.fillRect(0,0,w,h);g.fillStyle='#7fe0a2';g.font='bold 54px monospace';g.fillText('38 °C',24,96);g.font='28px monospace';g.fillStyle='#bfe9d0';g.fillText('DVIŽNI VOD',24,150);g.fillText('ZUNAJ 2 °C',24,196);g.fillStyle='#f2c14e';g.fillText('⚙ SERVIS',300,196)});
-  screen.position.set(HX1+.003,1.27,HZ);hydrobox.add(screen);box(hydrobox,trim,HX1+.001,1.27,HZ,.004,.14,.24);
-  for(const [dz,col] of [[-.09,0x3ee07a],[-.06,0xf2c14e]]){const led=material(col,0,.4);led.emissive=new T.Color(col);led.emissiveIntensity=.6;mats.add(led);box(hydrobox,led,HX1+.004,1.17,HZ+dz,.006,.012,.012)}
-  const label=face(.3,.06,(g,w,h)=>{g.fillStyle='#24495a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 46px Arial';g.textAlign='center';g.fillText('NOTRANJA ENOTA · SPLIT',w/2,68,w-24)});
-  label.position.set(HX1+.003,1.38,HZ);hydrobox.add(label);
-  // avtomatski odzračevalnik na vrhu ohišja (nalog »Grgranje v hidroboksu«)
-  pipe(hydrobox,gold,V(3.72,HY1,-1.52),V(3.72,HY1+.05,-1.52),.016);pipe(hydrobox,gold,V(3.72,HY1+.05,-1.52),V(3.72,HY1+.07,-1.52),.022);pipe(hydrobox,black,V(3.72,HY1+.07,-1.52),V(3.72,HY1+.09,-1.52),.012);
-  // izpust varnostnega ventila iz dna v lijak
-  pipe(hydrobox,steel,V(3.8,HY0,-1.5),V(3.8,.36,-1.5),.01);{const fg=new T.CylinderGeometry(.035,.013,.06,20,1,true);geos.add(fg);const fun=new T.Mesh(fg,steel);fun.position.set(3.8,.32,-1.5);hydrobox.add(fun)}
-  pipe(hydrobox,steel,V(3.8,.29,-1.5),V(3.8,.02,-1.5),.013);
-  tag(hydrobox,'HIDROBOKS',3.77,HY1+.16,-1.67,.34).rotation.y=Math.PI/2;
+ const M=(c,m=0,r=.5)=>{const x=material(c,m,r);mats.add(x);return x};
+ const hexGeo=new T.CylinderGeometry(1,1,1,6);geos.add(hexGeo);
+ const sub=id=>{const g=new T.Group();g.userData.fieldId=id;hydrobox.add(g);return g};
+ const sticker=(p,w,h,draw,x,y,z,ry=Math.PI/2)=>{const c=document.createElement('canvas');c.width=512;c.height=Math.max(32,Math.round(512*h/w));draw(c.getContext('2d'),c.width,c.height);
+  const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;textures.push(tx);const mm=new T.MeshBasicMaterial({map:tx,toneMapped:false});mats.add(mm);const pg=new T.PlaneGeometry(w,h);geos.add(pg);
+  const o=new T.Mesh(pg,mm);o.position.set(x,y,z);o.rotation.y=ry;p.add(o);return o};
+ const textLines=(bg,fg,lines,size=40)=>(g,w,h)=>{g.fillStyle=bg;g.fillRect(0,0,w,h);g.fillStyle=fg;g.textAlign='center';g.textBaseline='middle';lines.forEach((t,i)=>{g.font=(i?'':'bold ')+(i?size*.78:size)+'px Arial';g.fillText(t,w/2,h*(i+.5)/lines.length,w-20)})};
+ const HX0=3.66,HX1=4.0,HY0=1.25,HY1=2.15,HZ0=-1.78,HZ1=-1.30,HZ=(HZ0+HZ1)/2,HYC=(HY0+HY1)/2;
+ const shell=M(0xeef0ec,.08,.42),trim=M(0x5b6265,.2,.6),galv=M(0xb9bdb8,.6,.42),insBlack=M(0x1a1e1f,.02,.85),pvcIn=M(0xe9ebe6,.05,.55),cableGrey=M(0x8a9092,.05,.6);
+ const hoseMat=M(0xe4eef0,0,.15);hoseMat.transparent=true;hoseMat.opacity=.55;
+ // ohišje brez sprednje stranice: pocinkana zadnja plošča, stranici, vrh in dno
+ box(hydrobox,galv,HX0+.005,HYC,HZ,.01,HY1-HY0,HZ1-HZ0);
+ for(const z of [HZ0+.005,HZ1-.005])box(hydrobox,shell,(HX0+HX1)/2,HYC,z,HX1-HX0,HY1-HY0,.01);
+ for(const y of [HY0+.005,HY1-.005])box(hydrobox,shell,(HX0+HX1)/2,y,HZ,HX1-HX0,.01,HZ1-HZ0);
+ // sprednji pokrov z zaslonom: zaprt je na ohišju, odprt je prislonjen ob steno na tleh
+ const hbPanel=new T.Group();hbPanel.userData.fieldId='hydrobox';hydrobox.add(hbPanel);
+ box(hbPanel,shell,-.006,0,0,.012,HY1-HY0,HZ1-HZ0+.004);
+ box(hbPanel,trim,.001,-.36,0,.004,.1,.4);for(let k=0;k<6;k++)box(hbPanel,black,.004,-.395+k*.013,0,.004,.004,.36);
+ const scrCanvas=document.createElement('canvas');scrCanvas.width=512;scrCanvas.height=280;const scrTex=new T.CanvasTexture(scrCanvas);scrTex.colorSpace=T.SRGBColorSpace;textures.push(scrTex);
+ {const mm=new T.MeshBasicMaterial({map:scrTex,toneMapped:false});mats.add(mm);const pg=new T.PlaneGeometry(.22,.12);geos.add(pg);const o=new T.Mesh(pg,mm);o.position.set(.0048,.12,0);o.rotation.y=Math.PI/2;hbPanel.add(o)}
+ box(hbPanel,trim,.001,.12,0,.004,.14,.24);
+ let scrKey='';
+ function drawScreen(kind,bar){const key=kind+bar;if(key===scrKey)return;scrKey=key;const g=scrCanvas.getContext('2d'),w=512;g.fillStyle='#0f1416';g.fillRect(0,0,w,280);
+  const err=['cable','vent','filter','sensor'].includes(kind);
+  if(err){g.fillStyle='#ff6b5e';g.font='bold 54px monospace';g.fillText(kind==='sensor'?'⚠ E-R2':'⚠ NAPAKA',24,90);g.font='30px monospace';g.fillStyle='#ffd0c9';
+   g.fillText(kind==='cable'?'KOMUNIKACIJA S':kind==='sensor'?'TIPALO TEKOČINE':'PRETOK VODE',24,150);g.fillText(kind==='cable'?'ZUNANJO ENOTO':kind==='sensor'?'HLADIVA · ZAPIS':'PREMAJHEN',24,192)}
+  else{g.fillStyle='#7fe0a2';g.font='bold 54px monospace';g.fillText('38 °C',24,90);g.font='28px monospace';g.fillStyle='#bfe9d0';g.fillText('DVIŽNI VOD',24,146);g.fillText('ZUNAJ 2 °C',24,188);
+   if(kind==='heater'){g.fillStyle='#f2a54e';g.font='bold 30px monospace';g.fillText('⚡ REZ. GRELNIK',230,90)}}
+  g.fillStyle='#8fb4c2';g.font='26px monospace';g.fillText('TLAK '+String(bar.toFixed(1)).replace('.',',')+' bar',24,250);g.fillStyle='#f2c14e';g.fillText('⚙ SERVIS',330,250);scrTex.needsUpdate=true}
+ const leds=[[-.09,0x3ee07a],[-.06,0xf2c14e],[-.03,0xff8a2a]].map(([dz,col])=>{const led=material(col,0,.4);led.emissive=new T.Color(col);mats.add(led);box(hbPanel,led,.004,.02,dz,.006,.012,.012);return led});
+ sticker(hbPanel,.3,.06,(g,w,h)=>{g.fillStyle='#24495a';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='bold 46px Arial';g.textAlign='center';g.fillText('NOTRANJA ENOTA · SPLIT',w/2,68,w-24)},.003,.33,0);
+ // dva vijaka spodaj na pokrovu: tu se pokrov sname
+ const hbScrews=new T.Group();hbScrews.userData.fieldId='hbCover';hbPanel.add(hbScrews);
+ for(const dz of [-.2,.2]){const s=mesh(hbScrews,round,steel,.004,-.43,dz,.009,.008,.009);s.rotation.z=Math.PI/2;box(hbScrews,black,.0085,-.43,dz,.002,.012,.002)}
+ infoHit(hbScrews,'hbCover',.01,-.43,0,.03,.04,.46);
+ // elektro omarica – zaprta, odpira jo elektro usposobljena oseba
+ const sw=sub('info:hbSwitch');box(sw,M(0x9aa09e,.3,.5),3.74,1.965,-1.415,.14,.29,.2);
+ for(const [y,z] of [[2.1,-1.33],[2.1,-1.5],[1.83,-1.33],[1.83,-1.5]])mesh(sw,round,steel,3.811,y,z,.006,.004,.006).rotation.z=Math.PI/2;
+ sticker(sw,.15,.085,(g,w,h)=>{g.fillStyle='#f5c400';g.fillRect(0,0,w,h);g.fillStyle='#111';g.font='bold 92px Arial';g.textAlign='center';g.fillText('⚡',70,h*.68);
+  g.textAlign='left';g.font='bold 58px Arial';g.fillText('230 V',140,h*.4);g.font='34px Arial';g.fillText('odpira elektro',140,h*.66);g.fillText('usposobljena oseba',140,h*.86)},3.811,2.0,-1.415);
+ for(const z of [-1.35,-1.4,-1.46])pipe(sw,black,V(3.72,1.82,z),V(3.72,1.8,z),.009);
+ // kondenzator: ploščni prenosnik v črni izolaciji, štirje priključki spredaj
+ const phe=sub('info:hbPlate');box(phe,insBlack,3.76,1.56,-1.44,.12,.34,.11);
+ sticker(phe,.1,.05,textLines('#e9ece8','#1d2b30',['KONDENZATOR','ploščni prenosnik'],46),3.821,1.62,-1.44);
+ for(const [y,z] of [[1.43,-1.465],[1.69,-1.465],[1.43,-1.41],[1.69,-1.41]])pipe(phe,steel,V(3.82,y,z),V(3.88,y,z),.0085);
+ // cevi hladiva v hidroboksu: debelejša (vroči plin) od spodaj na vrh prenosnika, tanjša (tekočina) od spodaj iz prenosnika
+ const ref=sub('info:hbRef');
+ route(ref,copper,[[3.88,1.69,-1.41],[3.95,1.69,-1.41],[3.95,1.25,-1.41]],.008);
+ route(ref,copper,[[3.88,1.43,-1.41],[3.9,1.42,-1.35],[3.9,1.25,-1.35]],.0055);
+ // tipalo tekočine hladiva v objemki (pri nalogu »Odčitki se ne ujemajo« visi ob cevi na kablu)
+ const sens=sub('hbSensor'),sensOn=new T.Group(),sensOff=new T.Group();sens.add(sensOn,sensOff);
+ pipe(sens,M(0xb8bdb9,.7,.3),V(3.9,1.31,-1.35),V(3.9,1.345,-1.35),.0085); // objemka ostane na cevi
+ pipe(sensOn,black,V(3.91,1.3,-1.35),V(3.91,1.34,-1.35),.0055);pipe(sensOn,steel,V(3.91,1.296,-1.35),V(3.91,1.302,-1.35),.004);
+ route(sensOn,black,[[3.91,1.34,-1.35],[3.925,1.4,-1.335],[3.93,1.5,-1.33],[3.79,1.78,-1.35],[3.75,1.81,-1.35]],.0024);
+ pipe(sensOff,black,V(3.965,1.33,-1.335),V(3.965,1.37,-1.335),.0055);pipe(sensOff,steel,V(3.965,1.326,-1.335),V(3.965,1.332,-1.335),.004);
+ route(sensOff,black,[[3.965,1.37,-1.335],[3.962,1.47,-1.332],[3.94,1.58,-1.33],[3.79,1.78,-1.35],[3.75,1.81,-1.35]],.0024);
+ infoHit(sens,'hbSensor',3.93,1.34,-1.34,.08,.1,.06);
+ // obtočna črpalka na povratku: litoželezno ohišje, motor in glava z lučko
+ const hbPump=sub('info:hbPump');
+ pipe(hbPump,copper,V(3.86,HY0,-1.6),V(3.86,1.3,-1.6),.012);pipe(hbPump,M(0x2a2f31,.4,.5),V(3.86,1.3,-1.6),V(3.86,1.385,-1.6),.026);
+ pipe(hbPump,M(0x2f6d55,.3,.45),V(3.86,1.34,-1.6),V(3.935,1.34,-1.6),.032);box(hbPump,black,3.95,1.34,-1.6,.03,.062,.062);
+ {const l=material(0x3ee07a,0,.4);l.emissive=new T.Color(0x3ee07a);l.emissiveIntensity=.8;mats.add(l);box(hbPump,l,3.966,1.358,-1.6,.004,.008,.008)}
+ // merilnik pretoka (vrtinčni) na cevi od črpalke do kondenzatorja
+ const flowS=sub('info:hbFlow');route(flowS,copper,[[3.86,1.38,-1.6],[3.86,1.43,-1.6],[3.88,1.43,-1.465]],.011);
+ box(flowS,black,3.872,1.43,-1.535,.034,.034,.036);pipe(flowS,gold,V(3.872,1.43,-1.556),V(3.872,1.43,-1.514),.013);
+ route(flowS,black,[[3.89,1.44,-1.535],[3.9,1.5,-1.53],[3.8,1.79,-1.47]],.002);
+ // posoda rezervnega grelnika: voda iz kondenzatorja gre skozi njo v dvižni vod; spredaj termična varovalka z gumbom
+ const heater=sub('hbHeater');const heaterMat=M(0xd5d8d4,.15,.5);
+ pipe(heater,heaterMat,V(3.82,1.48,-1.6),V(3.82,1.94,-1.6),.055);for(const y of [1.48,1.94])pipe(heater,heaterMat,V(3.82,y-.006,-1.6),V(3.82,y+.006,-1.6),.058);
+ sticker(heater,.07,.1,textLines('#f1f2ef','#7a2a1c',['REZERVNI','GRELNIK','3 kW · 230 V'],56),3.8755,1.76,-1.6);
+ box(heater,M(0x30383a,.2,.5),3.879,1.6,-1.6,.014,.042,.042);pipe(heater,red,V(3.886,1.6,-1.6),V(3.896,1.6,-1.6),.008);
+ route(heater,black,[[3.82,1.94,-1.62],[3.79,1.99,-1.6],[3.76,1.98,-1.52]],.004);
+ route(heater,copper,[[3.88,1.69,-1.465],[3.9,1.69,-1.5],[3.9,1.84,-1.5],[3.85,1.84,-1.555]],.011);
+ route(heater,copper,[[3.8,1.9,-1.655],[3.74,1.9,-1.685],[3.74,HY0,-1.685]],.012);
+ // avtomatski odzračevalnik na vrhu posode grelnika (kapica mora biti odvita)
+ const vent=sub('hbVent');pipe(vent,gold,V(3.82,1.94,-1.6),V(3.82,1.99,-1.6),.013);pipe(vent,gold,V(3.82,1.99,-1.6),V(3.82,2.03,-1.6),.02);
+ const ventCap=pipe(vent,black,V(3.82,2.03,-1.6),V(3.82,2.05,-1.6),.011),capY=ventCap.position.y;
+ // varnostni ventil 3 bar s prozorno cevjo do lijaka pod enoto
+ const sv=sub('info:hbSafety');pipe(sv,copper,V(3.84,1.93,-1.578),V(3.86,1.955,-1.555),.007);safetyValve(sv,3.86,1.975,-1.555,V(1,0,0));
+ route(sv,hoseMat,[[3.9,1.975,-1.555],[3.935,1.975,-1.555],[3.935,1.7,-1.53],[3.935,.53,-1.53]],.006);
+ {const fg=new T.CylinderGeometry(.035,.013,.06,20,1,true);geos.add(fg);const fun=new T.Mesh(fg,steel);fun.position.set(3.935,.5,-1.53);sv.add(fun)}
+ pipe(sv,steel,V(3.935,.47,-1.53),V(3.935,.02,-1.53),.013);
+ // raztezna posoda 8 L na desni stranici
+ const ev=sub('info:hbVessel');pipe(ev,vesselMat,V(3.84,1.92,-1.768),V(3.84,1.92,-1.716),.115);
+ {const rg=new T.TorusGeometry(.115,.006,8,40);geos.add(rg);const rr=new T.Mesh(rg,vesselMat);rr.position.set(3.84,1.92,-1.742);ev.add(rr)}
+ pipe(ev,steel,V(3.955,1.92,-1.742),V(3.972,1.92,-1.742),.006);pipe(ev,capBlack,V(3.972,1.92,-1.742),V(3.982,1.92,-1.742),.008);
+ route(ev,copper,[[3.8,1.805,-1.742],[3.8,1.77,-1.742],[3.745,1.77,-1.694]],.006);
+ sticker(ev,.1,.06,textLines('#eeeeea','#b8322a',['RAZTEZNA POSODA','8 L · predtlak 1 bar'],40),3.84,1.95,-1.7155,0);
+ // manometer vodnega kroga spodaj spredaj
+ const hbGauge=sub('info:hbGauge');let hbNeedle;
+ {const g=new T.Group();g.position.set(3.958,1.31,-1.49);g.rotation.y=Math.PI/2;hbGauge.add(g);const r=.028;
+  pipe(g,gaugeCase,V(0,0,-.014),V(0,0,0),r);const rg=new T.TorusGeometry(r,.0035,8,30);geos.add(rg);const rim=new T.Mesh(rg,chrome);rim.position.z=.001;g.add(rim);
+  const dg=new T.CircleGeometry(r-.001,32);geos.add(dg);const d=new T.Mesh(dg,dialMat);d.position.z=.0015;g.add(d);
+  hbNeedle=new T.Group();hbNeedle.position.z=.003;g.add(hbNeedle);box(hbNeedle,needleMat,0,.01,0,.002,.026,.001);
+  pipe(hbGauge,copper,V(3.944,1.31,-1.49),V(3.875,1.31,-1.585),.003)}
+ // pod enoto: zaporna ventila (rdeč dvižni, moder povratni), filter na povratku, priključitev na vode ob zadnji steni
+ const ball=(p,x,y,z,col)=>{pipe(p,gold,V(x,y-.024,z),V(x,y+.024,z),.021);mesh(p,hexGeo,gold,x,y-.03,z,.024,.012,.024);mesh(p,hexGeo,gold,x,y+.03,z,.024,.012,.024);
+  pipe(p,gold,V(x,y,z),V(x+.032,y,z),.007);box(p,col,x+.036,y-.028,z,.01,.075,.016)};
+ const hbValves=sub('info:hbValves');
+ pipe(hbValves,copper,V(3.74,HY0,-1.685),V(3.74,SUP,-1.685),.016);ball(hbValves,3.74,1.205,-1.685,red);
+ pipe(hbValves,copper,V(3.74,SUP,-1.685),V(3.74,SUP,AZ),.03);
+ pipe(hbValves,copper,V(3.86,HY0,-1.6),V(3.86,RET,-1.6),.016);ball(hbValves,3.86,1.2,-1.6,blue);
+ pipe(hbValves,copper,V(3.86,RET,-1.6),V(3.86,RET,AZ),.03);
+ for(const [y,z] of [[SUP,-1.685],[RET,-1.6]])mesh(hbValves,new T.SphereGeometry(1,12,8),copper,y===SUP?3.74:3.86,y,z,.031,.031,.031);
+ // filter (lovilec nesnage) z mrežico: medeninasto Y ohišje s pokrovom pod kotom
+ const hbFilter=sub('hbFilter');pipe(hbFilter,gold,V(3.86,1.04,-1.6),V(3.86,1.12,-1.6),.024);
+ pipe(hbFilter,gold,V(3.86,1.08,-1.6),V(3.905,1.035,-1.6),.018);mesh(hbFilter,hexGeo,gold,3.912,1.028,-1.6,.024,.016,.024).rotation.z=Math.PI/4;
+ sticker(hbFilter,.07,.022,textLines('#22343a','#f1ead3',['FILTER'],60),3.888,1.1,-1.6);
+ // glavni vod ob zadnji steni se pri splitu začne pod hidroboksom
+ const splitMains=[pipe(hydrobox,copper,V(3.74,SUP,AZ),V(4.6,SUP,AZ),.039),pipe(hydrobox,copper,V(3.86,RET,AZ),V(5.3,RET,AZ),.039),
+  pipe(hydrobox,insul,V(3.74,SUP,AZ),V(3.98,SUP,AZ),.06),pipe(hydrobox,insul,V(3.86,RET,AZ),V(4.05,RET,AZ),.06)];
+ // holandca hladiva spodaj in izolirani cevi do kanala ob steni
+ const hbFlare=sub('info:hbFlare');
+ for(const [x,z,r,ri] of [[3.95,-1.41,.008,.02],[3.9,-1.35,.0055,.015]]){mesh(hbFlare,hexGeo,gold,x,HY0-.017,z,r+.011,.024,r+.011);
+  route(hbFlare,insBlack,[[x,HY0-.03,z],[x,ri===.02?1.12:1.155,z],[3.71,ri===.02?1.12:1.155,z],[3.71,1.04,z]],ri)}
+ sticker(hbFlare,.08,.02,textLines('#22343a','#f1ead3',['HLADIVO'],60),3.82,1.19,-1.32,0);
+ // kanal za cevi hladiva od preboja stene (spodaj) do hidroboksa, s kabli
+ const duct=sub('lineset');box(duct,pvcIn,3.71,.55,-1.38,.09,.98,.15);box(duct,M(0xd5d8d3,.05,.6),3.757,.55,-1.38,.004,.96,.14);
+ route(duct,cableGrey,[[3.72,1.04,-1.325],[3.72,HY0,-1.325]],.005);mesh(duct,round,black,3.72,HY0-.008,-1.325,.01,.016,.01);
+ tag(hydrobox,'HIDROBOKS',4.003,2.25,HZ,.3).rotation.y=Math.PI/2;
+ const hbBase=V(HX1,HYC,HZ),hbAside=V(3.73,.47,-.95);
+ function syncHydrobox(f,split,look,fixed){
+  const open=!!f.hbOpen;hbPanel.position.copy(open?hbAside:hbBase);hbPanel.rotation.z=open?.12:0;hbPanel.userData.fieldId=open?'hbCover':'hydrobox';
+  const bar=look==='vent'&&!fixed?1.1:1.6;hbNeedle.rotation.z=-(-135+bar/4*270)*Math.PI/180;
+  drawScreen(fixed?'ok':look||'ok',bar);
+  leds[2].emissiveIntensity=look==='heater'&&!fixed?1.2:0;leds[2].color.setHex(look==='heater'&&!fixed?0xff8a2a:0x4a3a2a);
+  sensOn.visible=!(look==='sensor'&&!fixed);sensOff.visible=!sensOn.visible;
+  ventCap.position.y=capY-(look==='vent'&&!fixed?.006:0);
+  return bar;
  }
  // merilni mesti na ceveh hladiva ob zunanji enoti (izolacija je na mestu meritve odrezana)
  mount('liquid',root,1.6,.36,.16,'temp',0);mount('gas',root,1.6,.4,.26,'temp',1);
@@ -468,8 +585,8 @@ window.createProbeRig=function(T,scene,kit){
  }
  const wires=[cable(),cable()];
  function sync(f){field=f;active=null;
-  const split=CASES[f.caseIndex]?.unit==='split';wsg.visible=!split;hydrobox.visible=split;ports.get('liquid').visible=ports.get('gas').visible=split;supplyTag.position.x=split?4.12:3.95;
-  setGauge(f.caseIndex===11&&!f.fixed?2.8:1.7);
+  const cs=CASES[f.caseIndex],split=cs?.unit==='split';wsg.visible=!split;[supA,retA,...insA].forEach(o=>{o.visible=!split});const hbBar=syncHydrobox(f,split,cs?.look,!!f.fixed);hydrobox.visible=split;ports.get('liquid').visible=ports.get('gas').visible=split;supplyTag.position.x=split?4.12:3.95;
+  setGauge(split?hbBar:f.caseIndex===11&&!f.fixed?2.8:1.7);
   annex.visible=f.caseIndex!==9;
   if(((f.caseIndex>=6&&f.caseIndex<=9)||f.caseIndex===10||f.caseIndex===11)&&!radiatorBay)radiatorBay=createRadiatorBay();
   if(f.caseIndex===9&&!bufferBay)bufferBay=createBufferBay();

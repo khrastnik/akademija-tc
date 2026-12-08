@@ -22,6 +22,7 @@ window.FieldRules=(()=>{
    const t=c.independent?c.tests[j.chosenTest]:c.tests.find((t,i)=>t.required&&!arr.includes(i));
    if(!t)return c.independent?null:'tablet';
    let id=t.part;
+   if(['hbSensor','hbHeater','hbVent'].includes(id)&&!f.hbOpen)return 'hbCover'; // del je pod sprednjim pokrovom hidroboksa
    if(['filter','pump','valve'].includes(id)||(id==='sensor'&&n===5))id='test:'+id;
    return tool(t.tool,Measurements.forTest(f,j,t)||id);
   }
@@ -68,6 +69,10 @@ window.FieldRules=(()=>{
   if(!id)return no('Poglej proti predmetu.');
   if(type==='ref')return no(REF[value]?.info||'Samo za ogled.');
   if(type==='info')return no('Samo za ogled · pritisni I in preberi, kaj je to.');
+  if(id==='hbCover'){
+   if(f.measurement)return no('Najprej dokončaj ali prekliči meritev na instrumentu.');
+   return ok(f.hbOpen?'Namesti sprednji pokrov hidroboksa in privij vijaka':'Odvij vijaka in snemi sprednji pokrov hidroboksa',1.1,()=>{f.hbOpen=!f.hbOpen});
+  }
   if(id==='regulatorScreen'||(id==='control'&&!f.held)){
    if(f.isolated)return no('Zaslon nima napajanja.');
    if(f.opened||f.panel||f.carry)return no('Zaslon je na servisnem pokrovu.');
@@ -171,7 +176,9 @@ window.FieldRules=(()=>{
   }
   return no('Poišči mesto naslednjega posega.');
  }
- Object.assign(parts,{stopValves:'Servisna ventila hladiva',lineset:'Cevi hladiva v kanalu',hydrobox:'Hidroboks · notranja enota',commCable:'Komunikacijski kabel'});
+ Object.assign(parts,{stopValves:'Servisna ventila hladiva',lineset:'Cevi hladiva v kanalu',hydrobox:'Hidroboks · notranja enota',commCable:'Komunikacijski kabel',
+  hbSensor:'Tipalo tekočine hladiva',hbHeater:'Rezervni grelnik',hbFilter:'Filter na povratku v hidroboks',hbVent:'Avtomatski odzračevalnik'});
+ labels.hbCover='Sprednji pokrov hidroboksa';
  Object.assign(parts,{radVessel:'Raztezna posoda',radHead:'Termostatska glava',radGauge:'Manometer',emitter:'Radiator',secondaryPump:'Sekundarna obtočna črpalka'});
  Object.assign(labels,{radVessel:'Raztezna posoda',radControl:'Stikalo obtočnega preizkusa',radCup:'Posodica in krpa',radVent:'Odzračevalnik',radPin:'Zatič ventila'});
  labels.regulatorScreen='Zaslon regulatorja';
